@@ -8,6 +8,7 @@
 - **Pas d'installeur** : les DLL sont référencées directement par les projets qui les utilisent. Le projet `Guifreaks.Installer` (WiX 3) et son MSI sont **décommissionnés**.
 - **Aucune donnée persistée à relire** : le composant sert à afficher des informations en temps réel. La sérialisation héritée (BinaryFormatter, `sgen.exe`) peut donc être remplacée par les mécanismes natifs de .NET 10, **sans contrainte de compatibilité** avec d'anciens fichiers.
 - **Plateforme cible : Windows x64** uniquement.
+- **Support du designer Visual Studio requis** : les projets consommateurs utilisent les contrôles dans le designer WinForms. Le portage des designers (§2.4, lot 6) est donc **obligatoire**.
 
 ## 1. État actuel
 
@@ -53,7 +54,8 @@
 - `LargeImageIndexEditor` et `SmallImageIndexEditor` (`Guifreaks.Common`) sont des `UITypeEditor` avec une interface déroulante.
 - Pour les projets .NET (Core, 5+), Visual Studio utilise le **designer WinForms hors processus**. Les designers et les éditeurs de type qui affichent une interface doivent en général être adaptés avec le **WinForms Designer SDK** (`Microsoft.WinForms.Designer.SDK`), en séparant client et serveur. Les `ControlDesigner` simples fonctionnent souvent côté serveur, mais **il faut le vérifier dans Visual Studio**. Ce n'est pas possible sous Linux ni en CI.
 - Les attributs `Designer("Guifreaks.Design.NaviBarDesigner, Guifreaks.Design, Version=2.0.0.0, PublicKeyToken=86dab5aa2dd98116")` sont des chaînes. Elles doivent rester cohérentes avec la version et la clé de l'assembly, faute de quoi le designer est ignoré silencieusement.
-- **Option** : livrer d'abord les contrôles sans support de conception avancé (les contrôles restent utilisables en code et dans le designer de base), puis porter les designers dans un second temps.
+- **Requis** (§0) : le portage des designers fait partie du périmètre. Il faut prévoir de tester dans Visual Studio sous Windows : ajout depuis la boîte à outils, verbe « Add band.. », sélection et déplacement des bandes et groupes, éditeurs `LargeImageIndex` / `SmallImageIndex`, et sérialisation du code dans `*.Designer.cs`.
+- Le designer hors processus charge les assemblies de conception depuis un emplacement précis. Avec de simples références de DLL (sans NuGet), il faut vérifier que Visual Studio trouve bien `Guifreaks.Design` : la référence directe à la DLL de conception doit être **validée en pratique**.
 
 ### 2.5 P/Invoke (`Guifreaks.Common/NativeMethods.cs`) : problème 64 bits (correction obligatoire)
 
@@ -105,10 +107,9 @@ Hypothèses : une personne qui connaît WinForms, sous Windows avec Visual Studi
 | 3 | Correction des erreurs et avertissements de compilation (SYSLIB*, analyseurs) | 0,5 – 1 j | moyenne (pas de build réalisé) |
 | 4 | Correction des P/Invoke pour x64 (obligatoire) et remplacement de `keybd_event` | 0,5 j | faible |
 | 5 | Tests visuels et correction des régressions DPI/police (démo, 3 niveaux de DPI, RTL arabe) | 1 – 3 j | **élevée** |
-| 6 | Portage des designers vers le designer hors processus (SDK) | 2 – 5 j | **élevée** |
+| 6 | Portage des designers vers le designer hors processus (SDK) — **requis** | 2 – 5 j | **élevée** |
 | 7 | Décommissionnement de l'installeur WiX et nettoyage de `Bin/` (CI de build optionnelle) | 0,25 – 0,5 j | faible |
-| | **Total sans portage des designers (lot 6 exclu)** | **≈ 3 – 6,5 j** | |
-| | **Total complet** | **≈ 5 – 11,5 j** | |
+| | **Total (designers inclus, périmètre requis)** | **≈ 5 – 11,5 j** | |
 
 Ce sont des ordres de grandeur, établis à partir de la taille du code (~13 500 lignes) et des points ci-dessus. Seul un premier build réel sous .NET 10 permettra de resserrer la fourchette des lots 3, 5 et 6.
 
@@ -117,5 +118,5 @@ Ce sont des ordres de grandeur, établis à partir de la taille du code (~13 500
 1. Branche de migration (jamais de push ni de merge direct sur `master`).
 2. Lots 1 → 2 → 3 → 4 : obtenir une démo qui compile et se lance sous .NET 10.
 3. Lot 5 : validation visuelle.
-4. Décision sur les designers (lot 6) : portage ou report. **Question ouverte** : les projets consommateurs utilisent-ils le designer Visual Studio sur ces contrôles (glisser-déposer, verbe « Add band.. ») ? Si non, le lot 6 peut être abandonné.
+4. Décision sur les designers (lot 6) : portage requis, à valider dans Visual Studio.
 5. Lot 7 : suppression de l'installeur et de `Bin/`, CI facultative.
