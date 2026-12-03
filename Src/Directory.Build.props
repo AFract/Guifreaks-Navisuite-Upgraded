@@ -20,9 +20,27 @@
         Guifreaks.Design        : "Copyright © Guifreaks 2009-2010"
         Guifreaks.NavisuiteDemo : "Copyright © Guifreaks 2009-2010"
 
-    Les en-têtes de licence des fichiers sources, License.txt et LICENSE ne doivent
-    pas être modifiés. La licence BSD interdit d'utiliser le nom « Guifreaks » pour
-    promouvoir un produit dérivé sans autorisation écrite : d'où le préfixe AFract.
+    AMBIGUÏTÉ DES LICENCES D'ORIGINE
+    Le projet d'origine porte deux licences différentes, sans indication de celle
+    qui prévaut :
+      - MIT (fichier LICENSE, 2017, « Jacob Mesu ») ;
+      - BSD 3 clauses (en-têtes de chaque fichier source et License.txt,
+        « Guifreaks - Jacob Mesu », 2009-2011).
+    Le fichier LICENSE est plus récent mais ne remplace pas explicitement les en-têtes.
+    Par prudence, ce fork respecte les DEUX licences simultanément :
+      - les en-têtes de licence des fichiers sources, License.txt et LICENSE sont
+        conservés sans aucune modification ;
+      - les mentions de copyright d'origine sont reprises ci-dessus et dans la
+        propriété Copyright (clauses 1 et 2 de la BSD, condition de la MIT) ;
+      - le package NuGet déclare « MIT AND BSD-3-Clause » et contient les deux textes.
+
+    CHANGEMENT DE PRÉFIXE (Guifreaks -> AFract), conforme à la licence d'origine
+    La clause 3 de la licence BSD d'origine interdit d'utiliser le nom « Guifreaks »
+    (ou celui de ses contributeurs) pour cautionner ou promouvoir un produit dérivé
+    sans autorisation écrite préalable. Les assemblies, espaces de noms et le package
+    de ce fork sont donc renommés avec le préfixe AFract. Le nom « Guifreaks » ne
+    subsiste que dans les mentions de copyright et de licence, qui doivent être
+    conservées.
     ============================================================================
   -->
 
