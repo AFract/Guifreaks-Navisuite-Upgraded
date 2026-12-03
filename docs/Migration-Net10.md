@@ -145,6 +145,9 @@ Ce sont des ordres de grandeur, établis à partir de la taille du code (~13 500
 | D7 | Utiliser un **`Directory.Build.props`** et un **`Directory.Packages.props`**. | `Src/Directory.Build.props` regroupe les paramètres communs (cible `net10.0-windows`, WinForms, signature, métadonnées). `Src/Directory.Packages.props` active la gestion centralisée des versions NuGet (`ManagePackageVersionsCentrally`). | Lot 1. Aucun package externe à ce jour. |
 | D8 | Remplacer les **`AssemblyInfo.cs`** par leur équivalent moderne. | Les 4 `Properties/AssemblyInfo.cs` sont supprimés. Titre, société, copyright et versions sont générés par le SDK depuis les propriétés MSBuild. `ComVisible(false)` passe en `<AssemblyAttribute>`. Les `Guid` d'assembly ne sont pas repris : ils ne servent qu'à l'exposition COM, non utilisée. `AssemblyVersion` reste à **2.0.0.0**, valeur référencée par les attributs `[Designer("…")]`. | Lot 1. |
 | D9 | Question 1 (issue #1) : remplacer la simulation de touches `keybd_event` ? → **solution 2 retenue**. La démo doit illustrer ce cas, et le test doit être décrit dans l'issue. | `PopupWindowHelper.ShowPopup` place le focus avec `popup.SelectNextControl(null, true, true, true, true)` : le focus est déplacé **dans le popup uniquement**. Le P/Invoke `keybd_event` est supprimé. La démo ajoute un cas de test dans la bande « Colors (B2) ». | Lot 4 terminé. Test manuel ajouté au lot 5 (§4.3 bis). |
+| D10 | Prévoir un **incrément de version majeur**. | Version majeure suivante : **3.0.0**. À appliquer à `AssemblyVersion` (aujourd'hui figée à 2.0.0.0), `FileVersion` et au package NuGet (aujourd'hui `3.0.0-preview.1`). **Les attributs `[Designer("…, Version=2.0.0.0, …")]` doivent être mis à jour en même temps**, sinon Visual Studio ne trouve plus les designers. | À faire (lot 8). |
+| D11 | Envisager un **changement de préfixe** (`Guifreaks.*`). | **À décider** : nouveau préfixe (question 2 de l'issue #1). Voir §6 pour l'impact. | À faire (lot 8), après décision. |
+| D12 | **Examiner la licence** du projet original. | Analyse à mener ; premiers constats au §6.2. **Avant toute diffusion** du package, même privée. | À faire. |
 
 **Structure du package NuGet** attendue d'après la documentation du WinForms Designer SDK (**à valider avec le vrai package dans Visual Studio**) :
 
@@ -224,6 +227,9 @@ Build réalisé avec le **SDK .NET 10.0.115** (Linux, `EnableWindowsTargeting`).
 
 ### 5.1 État des lots
 
+Ajout : **lot 8**, version majeure et préfixe (D10, D11), estimé à 0,5 – 1 j.
+
+
 | Lot | État | Commit(s) |
 |---|---|---|
 | 1 : projets SDK, `.slnx`, `Directory.*.props`, suppression des `AssemblyInfo.cs` | ✅ fait | `5a73604`, `81cea29` |
@@ -267,3 +273,44 @@ lib/net10.0-windows7.0/Design/WinForms/Server/Guifreaks.Design.dll
 Vérifié : un projet WinForms `net10.0-windows` / `win-x64` qui référence ce package (source locale) **compile sans avertissement**. Il récupère `Guifreaks.Common`, `Guifreaks.Navisuite` et les ressources satellites, mais **pas** `Guifreaks.Design`, qui reste réservé au designer.
 
 Version du package : `3.0.0-preview.1` (changement majeur de plateforme). `AssemblyVersion` reste 2.0.0.0 (voir D8). La version est modifiable dans le `.csproj` de packaging.
+
+---
+
+## 6. Version, préfixe et licence (D10 à D12)
+
+### 6.1 Impact d'un changement de préfixe (D11)
+
+Renommer `Guifreaks.*` touche :
+
+| Élément | Exemple actuel | Remarque |
+|---|---|---|
+| Noms d'assemblies, de projets et de dossiers | `Guifreaks.Navisuite.dll` | – |
+| Espaces de noms C# | `namespace Guifreaks.Navisuite` | **Changement cassant** pour les projets consommateurs : leurs `*.Designer.cs` contiennent `Guifreaks.Navisuite.NaviBar`, etc. Il faudra un rechercher/remplacer chez eux. |
+| Attributs `[Designer("…")]` (chaînes) | `"Guifreaks.Design.NaviBarDesigner, Guifreaks.Design, Version=2.0.0.0, PublicKeyToken=86dab5aa2dd98116"` | Nom de type, assembly, version et jeton à mettre à jour ensemble (avec D10). |
+| Noms de ressources en dur | `ResourceManager("Guifreaks.NaviSuite.Resources.Text", …)` | À remplacer par la classe générée `Text.ResourceManager`. |
+| Bitmaps de la boîte à outils | ressource `Guifreaks.Navisuite.NaviBar.bmp` | Le nom dépend de l'espace de noms : il suit automatiquement si le RootNamespace change. |
+| Identifiant du package NuGet | `Guifreaks.Navisuite` | Nouvel identifiant. |
+| Clés de signature `Key.snk` | publiques dans le dépôt | Occasion de générer de nouvelles clés (nouveaux jetons à reporter dans les attributs `[Designer]`). |
+
+Estimation : 0,5 à 1 j, plus la mise à jour des projets consommateurs.
+
+### 6.2 Licence : premiers constats (D12)
+
+| Source | Licence | Titulaire |
+|---|---|---|
+| `LICENSE` (racine du dépôt), README, licence affichée par GitHub | **MIT** | « Copyright (c) 2017 Jacob Mesu » |
+| En-tête de **chaque fichier source** `.cs` et `Src/Guifreaks.Navisuite/License.txt` | **BSD 3 clauses** | « Copyright (c) Guifreaks - Jacob Mesu » |
+| Article CodeProject cité par le README | **non vérifié** | – |
+
+Dépôt d'origine : `jacobmesu/Guifreaks-Navisuite`. Ce dépôt en est un fork.
+
+**Ce qui est établi :**
+- Les deux licences (MIT et BSD 3 clauses) autorisent la modification et la redistribution, y compris sous forme binaire et dans un projet privé ou commercial.
+- Toutes deux exigent de **conserver la notice de copyright et le texte de licence**. Pour la BSD, cela vaut aussi pour la distribution binaire : ils doivent figurer dans la documentation ou les fichiers livrés.
+
+**Ce qui reste à trancher (interprétation, pas avis juridique) :**
+- **Incohérence MIT / BSD-3** : on ignore laquelle prévaut. Le fichier `LICENSE` de 2017 est plus récent que les en-têtes (2009-2011), mais il ne les remplace pas explicitement. Prudence : respecter **les deux**, c'est-à-dire conserver les en-têtes et le fichier `LICENSE`, et inclure les deux textes dans le package.
+- **Clause 3 de la BSD** : le nom « Guifreaks » ne peut pas servir à promouvoir un produit dérivé sans autorisation écrite. Cela plaide pour le **changement de préfixe** (D11), mais il faudra toujours **mentionner l'origine** (notice de copyright).
+- **Métadonnées du package** : le `.nupkg` déclare aujourd'hui `PackageLicenseExpression = MIT`, ce qui est **probablement incomplet**. À remplacer par le fichier de licence (ou `MIT AND BSD-3-Clause`) une fois la question tranchée.
+- **Licence de l'article CodeProject** (souvent CPOL sur ce site) : je ne peux pas la vérifier pour l'instant. À vérifier si du code en provient.
+- Un contact avec l'auteur original (Jacob Mesu) pourrait lever l'ambiguïté.
