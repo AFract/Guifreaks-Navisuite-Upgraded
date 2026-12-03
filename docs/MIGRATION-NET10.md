@@ -5,7 +5,7 @@
 
 ## 0. Contraintes du projet (précisées par le propriétaire du dépôt)
 
-- **Pas d'installeur** : les DLL sont référencées directement par les projets qui les utilisent. Le projet `Guifreaks.Installer` (WiX 3) et son MSI sont **décommissionnés**.
+- **Pas d'installeur** : le projet `Guifreaks.Installer` (WiX 3) et son MSI sont **décommissionnés**. La distribution se fera par un **package NuGet privé**, nécessaire pour que Visual Studio trouve les designers (§2.4).
 - **Aucune donnée persistée à relire** : le composant sert à afficher des informations en temps réel. La sérialisation héritée (BinaryFormatter, `sgen.exe`) peut donc être remplacée par les mécanismes natifs de .NET 10, **sans contrainte de compatibilité** avec d'anciens fichiers.
 - **Plateforme cible : Windows x64** uniquement.
 - **Support du designer Visual Studio requis** : les projets consommateurs utilisent les contrôles dans le designer WinForms. Le portage des designers (§2.4, lot 6) est donc **obligatoire**.
@@ -55,7 +55,7 @@
 - Pour les projets .NET (Core, 5+), Visual Studio utilise le **designer WinForms hors processus**. Les designers et les éditeurs de type qui affichent une interface doivent en général être adaptés avec le **WinForms Designer SDK** (`Microsoft.WinForms.Designer.SDK`), en séparant client et serveur. Les `ControlDesigner` simples fonctionnent souvent côté serveur, mais **il faut le vérifier dans Visual Studio**. Ce n'est pas possible sous Linux ni en CI.
 - Les attributs `Designer("Guifreaks.Design.NaviBarDesigner, Guifreaks.Design, Version=2.0.0.0, PublicKeyToken=86dab5aa2dd98116")` sont des chaînes. Elles doivent rester cohérentes avec la version et la clé de l'assembly, faute de quoi le designer est ignoré silencieusement.
 - **Requis** (§0) : le portage des designers fait partie du périmètre. Il faut prévoir de tester dans Visual Studio sous Windows : ajout depuis la boîte à outils, verbe « Add band.. », sélection et déplacement des bandes et groupes, éditeurs `LargeImageIndex` / `SmallImageIndex`, et sérialisation du code dans `*.Designer.cs`.
-- Le designer hors processus charge les assemblies de conception depuis un emplacement précis. Avec de simples références de DLL (sans NuGet), il faut vérifier que Visual Studio trouve bien `Guifreaks.Design` : la référence directe à la DLL de conception doit être **validée en pratique**.
+- Le designer hors processus charge les assemblies de conception depuis un emplacement précis. **Distribution retenue : un package NuGet privé** (généré et publié par le propriétaire du dépôt). D'après la documentation du WinForms Designer SDK, le package doit suivre cette structure : runtime dans `lib/net10.0-windows/`, partie serveur du designer dans `lib/net10.0-windows/Design/WinForms/Server/`, et partie client (si un éditeur nécessite un client) dans `lib/net472/Design/WinForms/`. **Cette structure est à valider** dans Visual Studio avec le package réel. Une simple référence de DLL a peu de chances de suffire pour les designers.
 
 ### 2.5 P/Invoke (`Guifreaks.Common/NativeMethods.cs`) : problème 64 bits (correction obligatoire)
 
@@ -87,7 +87,7 @@ Avec les appels actuels (petites valeurs), la troncature n'a probablement pas d'
 
 - **Les clés privées de signature (`Key.snk`) sont committées dans 4 projets** et le dépôt est public : n'importe qui peut produire une assembly portant la même identité forte. .NET Core et suivants ne **valident pas** les noms forts, qui ne servent plus que d'identité. Ce n'est pas une faille exploitable en soi, mais il ne faut jamais réutiliser cette clé ailleurs. Options : garder la clé pour la compatibilité binaire, ou supprimer la signature.
 - `Bin/` contient des binaires compilés (`.dll`, `.exe`, `.msi`, `.cab`, `.wixpdb`) qui ne correspondent pas forcément aux sources. À supprimer du dépôt et à générer par CI.
-- Installeur **WiX 3** : **décommissionné** (§0). On supprime `Src/Guifreaks.Installer/`, son entrée dans la solution, ainsi que `Guifreaks.Installer.msi`, `.wixpdb` et `cab1.cab` dans `Bin/`. Les projets consommateurs référencent directement les DLL (ou les projets) ; aucun package NuGet n'est nécessaire.
+- Installeur **WiX 3** : **décommissionné** (§0). On supprime `Src/Guifreaks.Installer/`, son entrée dans la solution, ainsi que `Guifreaks.Installer.msi`, `.wixpdb` et `cab1.cab` dans `Bin/`. Les projets consommateurs utilisent le package NuGet privé (§2.4).
 - Plateforme : bibliothèques en `AnyCPU` (elles s'exécutent en x64), démo en `<PlatformTarget>x64</PlatformTarget>` / `<RuntimeIdentifier>win-x64</RuntimeIdentifier>`.
 
 ### 2.9 Divers
@@ -108,8 +108,8 @@ Hypothèses : une personne qui connaît WinForms, sous Windows avec Visual Studi
 | 4 | Correction des P/Invoke pour x64 (obligatoire) et remplacement de `keybd_event` | 0,5 j | faible |
 | 5 | Tests visuels et correction des régressions DPI/police (démo, 3 niveaux de DPI, RTL arabe) | 1 – 3 j | **élevée** |
 | 6 | Portage des designers vers le designer hors processus (SDK) — **requis** | 2 – 5 j | **élevée** |
-| 7 | Décommissionnement de l'installeur WiX et nettoyage de `Bin/` (CI de build optionnelle) | 0,25 – 0,5 j | faible |
-| | **Total (designers inclus, périmètre requis)** | **≈ 5 – 11,5 j** | |
+| 7 | Décommissionnement de l'installeur WiX, nettoyage de `Bin/`, configuration du `.nupkg` (structure des designers) et test dans un projet consommateur | 0,75 – 1,5 j | moyenne |
+| | **Total (designers inclus, périmètre requis)** | **≈ 5,5 – 12,5 j** | |
 
 Ce sont des ordres de grandeur, établis à partir de la taille du code (~13 500 lignes) et des points ci-dessus. Seul un premier build réel sous .NET 10 permettra de resserrer la fourchette des lots 3, 5 et 6.
 
@@ -119,4 +119,4 @@ Ce sont des ordres de grandeur, établis à partir de la taille du code (~13 500
 2. Lots 1 → 2 → 3 → 4 : obtenir une démo qui compile et se lance sous .NET 10.
 3. Lot 5 : validation visuelle.
 4. Décision sur les designers (lot 6) : portage requis, à valider dans Visual Studio.
-5. Lot 7 : suppression de l'installeur et de `Bin/`, CI facultative.
+5. Lot 7 : suppression de l'installeur et de `Bin/`, package NuGet privé. La publication et le test dans un projet consommateur réel sont faits par le propriétaire.
