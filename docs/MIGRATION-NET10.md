@@ -3,6 +3,12 @@
 > Analyse **statique** du code (dépôt au commit `6bafe84`). Aucune compilation n'a été faite avec le SDK .NET 10 :
 > les estimations ci-dessous sont des **estimations**, pas des mesures.
 
+## 0. Contraintes du projet (précisées par le propriétaire du dépôt)
+
+- **Pas d'installeur** : les DLL sont référencées directement par les projets qui les utilisent. Le projet `Guifreaks.Installer` (WiX 3) et son MSI sont **décommissionnés**.
+- **Aucune donnée persistée à relire** : le composant sert à afficher des informations en temps réel. La sérialisation héritée (BinaryFormatter, `sgen.exe`) peut donc être remplacée par les mécanismes natifs de .NET 10, **sans contrainte de compatibilité** avec d'anciens fichiers.
+- **Plateforme cible : Windows x64** uniquement.
+
 ## 1. État actuel
 
 | Projet | Type | Fichiers .cs | Lignes | Cible |
@@ -11,7 +17,7 @@
 | Guifreaks.Navisuite | Bibliothèque (contrôles) | 45 | ~9 700 | .NET Framework 4.0 |
 | Guifreaks.Design | Designers Visual Studio | 5 | ~550 | .NET Framework 4.0 |
 | Guifreaks.NavisuiteDemo | Application WinForms (x86) | 6 | ~1 040 | .NET Framework 4.0 |
-| Guifreaks.Installer | MSI WiX 3 (`.wixproj`) | – | – | – |
+| Guifreaks.Installer | MSI WiX 3 (`.wixproj`) | – | – | **à supprimer** |
 
 - Projets au format MSBuild « ancien » (`ToolsVersion="4.0"`), avec des restes de ClickOnce et des bootstrappers .NET 3.5.
 - Pas de NuGet, pas de dépendances tierces : seulement System, System.Drawing, System.Windows.Forms, System.Design et System.Xml.
@@ -34,7 +40,7 @@
 
 - `Guifreaks.Navisuite.csproj` contient une étape post-build qui appelle `sgen.exe` pour générer `Guifreaks.Navisuite.XmlSerializers.dll` (type `NaviBarSettings`). `sgen.exe` est un outil .NET Framework : il ne fonctionne pas avec un projet .NET 10.
 - La démo référence cette DLL par un `HintPath` vers `..\Guifreaks.Navisuite\bin\Debug\...`, un chemin de **Debug** même en Release. C'est fragile, et la DLL est committée dans `Bin/`.
-- **Action** : supprimer l'étape `sgen`. Dans la démo, remplacer `NaviBarSettingsSerializer` par `new XmlSerializer(typeof(NaviBarSettings))`. Le gain de performance de sgen est négligeable pour un fichier de réglages.
+- **Action** : supprimer l'étape `sgen`. Pas de compatibilité de format à préserver (voir §0) : on peut garder `XmlSerializer` natif ou passer à `System.Text.Json`. Dans la démo, remplacer `NaviBarSettingsSerializer` par `new XmlSerializer(typeof(NaviBarSettings))`. Le gain de performance de sgen est négligeable pour un fichier de réglages.
 - **Sécurité** : XmlSerializer travaille sur un type fixe (`NaviBarSettings`), sans polymorphisme ni `XmlInclude`. Aucun risque de type BinaryFormatter. Pas de DTD utilisée. Rien à signaler au-delà d'une validation des valeurs chargées (par exemple `VisibleButtons` négatif).
 
 ### 2.3 Code Access Security (CAS)
@@ -49,9 +55,9 @@
 - Les attributs `Designer("Guifreaks.Design.NaviBarDesigner, Guifreaks.Design, Version=2.0.0.0, PublicKeyToken=86dab5aa2dd98116")` sont des chaînes. Elles doivent rester cohérentes avec la version et la clé de l'assembly, faute de quoi le designer est ignoré silencieusement.
 - **Option** : livrer d'abord les contrôles sans support de conception avancé (les contrôles restent utilisables en code et dans le designer de base), puis porter les designers dans un second temps.
 
-### 2.5 P/Invoke (`Guifreaks.Common/NativeMethods.cs`) : problème 64 bits
+### 2.5 P/Invoke (`Guifreaks.Common/NativeMethods.cs`) : problème 64 bits (correction obligatoire)
 
-La démo cible actuellement **x86**. Un projet `net10.0-windows` tourne par défaut en **x64**, ce qui révèle des signatures incorrectes :
+La démo cible actuellement **x86**. La cible est désormais **Windows x64** (§0), ce qui révèle des signatures incorrectes. **Leur correction n'est plus optionnelle.**
 
 | Signature actuelle | Problème | Correction |
 |---|---|---|
@@ -79,7 +85,8 @@ Avec les appels actuels (petites valeurs), la troncature n'a probablement pas d'
 
 - **Les clés privées de signature (`Key.snk`) sont committées dans 4 projets** et le dépôt est public : n'importe qui peut produire une assembly portant la même identité forte. .NET Core et suivants ne **valident pas** les noms forts, qui ne servent plus que d'identité. Ce n'est pas une faille exploitable en soi, mais il ne faut jamais réutiliser cette clé ailleurs. Options : garder la clé pour la compatibilité binaire, ou supprimer la signature.
 - `Bin/` contient des binaires compilés (`.dll`, `.exe`, `.msi`, `.cab`, `.wixpdb`) qui ne correspondent pas forcément aux sources. À supprimer du dépôt et à générer par CI.
-- Installeur **WiX 3** : WiX 3 est en fin de vie. Il installait les DLL pour Visual Studio et .NET Framework. Pour une bibliothèque .NET 10, la distribution normale est un **package NuGet**, qui sait aussi transporter les designers hors processus. Recommandation : abandonner le MSI.
+- Installeur **WiX 3** : **décommissionné** (§0). On supprime `Src/Guifreaks.Installer/`, son entrée dans la solution, ainsi que `Guifreaks.Installer.msi`, `.wixpdb` et `cab1.cab` dans `Bin/`. Les projets consommateurs référencent directement les DLL (ou les projets) ; aucun package NuGet n'est nécessaire.
+- Plateforme : bibliothèques en `AnyCPU` (elles s'exécutent en x64), démo en `<PlatformTarget>x64</PlatformTarget>` / `<RuntimeIdentifier>win-x64</RuntimeIdentifier>`.
 
 ### 2.9 Divers
 
@@ -93,15 +100,15 @@ Hypothèses : une personne qui connaît WinForms, sous Windows avec Visual Studi
 
 | # | Lot | Estimation | Incertitude |
 |---|---|---|---|
-| 1 | Conversion des 4 csproj au format SDK (`net10.0-windows`, `UseWindowsForms`), solution `.slnx` ou `.sln`, suppression de ClickOnce, des bootstrappers et de `sgen` | 0,5 – 1 j | faible |
-| 2 | Suppression de la sérialisation héritée : resx `ImageStream`, `NaviBarToolboxItem`, CAS, XmlSerializers.dll | 0,5 j | faible |
+| 1 | Conversion des 4 csproj au format SDK (`net10.0-windows`, `UseWindowsForms`, x64), suppression de ClickOnce, des bootstrappers et de `sgen` | 0,5 – 1 j | faible |
+| 2 | Suppression de la sérialisation héritée sans compatibilité ascendante : resx `ImageStream`, `NaviBarToolboxItem`, CAS, XmlSerializers.dll | 0,25 – 0,5 j | faible |
 | 3 | Correction des erreurs et avertissements de compilation (SYSLIB*, analyseurs) | 0,5 – 1 j | moyenne (pas de build réalisé) |
-| 4 | Correction des P/Invoke (x64) et remplacement de `keybd_event` | 0,5 j | faible |
+| 4 | Correction des P/Invoke pour x64 (obligatoire) et remplacement de `keybd_event` | 0,5 j | faible |
 | 5 | Tests visuels et correction des régressions DPI/police (démo, 3 niveaux de DPI, RTL arabe) | 1 – 3 j | **élevée** |
 | 6 | Portage des designers vers le designer hors processus (SDK) | 2 – 5 j | **élevée** |
-| 7 | Package NuGet, CI GitHub Actions (build Windows), nettoyage de `Bin/` et de l'installeur | 1 – 2 j | moyenne |
-| | **Total sans portage des designers (lot 6 exclu)** | **≈ 4 – 8 j** | |
-| | **Total complet** | **≈ 6 – 13 j** | |
+| 7 | Décommissionnement de l'installeur WiX et nettoyage de `Bin/` (CI de build optionnelle) | 0,25 – 0,5 j | faible |
+| | **Total sans portage des designers (lot 6 exclu)** | **≈ 3 – 6,5 j** | |
+| | **Total complet** | **≈ 5 – 11,5 j** | |
 
 Ce sont des ordres de grandeur, établis à partir de la taille du code (~13 500 lignes) et des points ci-dessus. Seul un premier build réel sous .NET 10 permettra de resserrer la fourchette des lots 3, 5 et 6.
 
@@ -110,5 +117,5 @@ Ce sont des ordres de grandeur, établis à partir de la taille du code (~13 500
 1. Branche de migration (jamais de push ni de merge direct sur `master`).
 2. Lots 1 → 2 → 3 → 4 : obtenir une démo qui compile et se lance sous .NET 10.
 3. Lot 5 : validation visuelle.
-4. Décision sur les designers (lot 6) : portage ou report.
-5. Lot 7 : NuGet et CI.
+4. Décision sur les designers (lot 6) : portage ou report. **Question ouverte** : les projets consommateurs utilisent-ils le designer Visual Studio sur ces contrôles (glisser-déposer, verbe « Add band.. ») ? Si non, le lot 6 peut être abandonné.
+5. Lot 7 : suppression de l'installeur et de `Bin/`, CI facultative.
