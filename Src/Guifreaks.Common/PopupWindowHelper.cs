@@ -126,23 +126,12 @@ namespace Guifreaks.Common
          popup.Show();
          popup.Activate();
 
-         // A little bit of fun.  We've shown the popup,
-         // but because we've kept the main window's
-         // title bar in focus the tab sequence isn't quite
-         // right.  This can be fixed by sending a tab,
-         // but that on its own would shift focus to the
-         // second control in the form.  So send a tab,
-         // followed by a reverse-tab.
-
-         // Send a Tab command:
-         NativeMethods.keybd_event((byte)Keys.Tab, 0, 0, UIntPtr.Zero);
-         NativeMethods.keybd_event((byte)Keys.Tab, 0, NativeMethods.KEYEVENTF_KEYUP, UIntPtr.Zero);
-
-         // Send a reverse Tab command:
-         NativeMethods.keybd_event((byte)Keys.ShiftKey, 0, 0, UIntPtr.Zero);
-         NativeMethods.keybd_event((byte)Keys.Tab, 0, 0, UIntPtr.Zero);
-         NativeMethods.keybd_event((byte)Keys.Tab, 0, NativeMethods.KEYEVENTF_KEYUP, UIntPtr.Zero);
-         NativeMethods.keybd_event((byte)Keys.ShiftKey, 0, NativeMethods.KEYEVENTF_KEYUP, UIntPtr.Zero);
+         // Place the keyboard focus on the first control of the popup (in tab order).
+         // Before the .NET 10 migration this was done by simulating Tab and Shift+Tab
+         // keystrokes with keybd_event. That input was system-wide (sent to whatever window
+         // was in the foreground) and could be blocked by UIPI; the focus is now moved
+         // inside the popup only.
+         popup.SelectNextControl(null, true, true, true, true);
 
 
          // Start filtering for mouse clicks outside the popup

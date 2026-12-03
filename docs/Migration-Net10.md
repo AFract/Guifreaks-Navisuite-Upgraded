@@ -144,6 +144,7 @@ Ce sont des ordres de grandeur, établis à partir de la taille du code (~13 500
 | D6 | Remplacer le `.sln` par un **`.slnx`**. | Solution `Src/Guifreaks.Navisuite.slnx` (format XML de Visual Studio 2022 17.13+ / VS 2026 et du SDK .NET 9+). L'ancien `.sln` est supprimé. | Lot 1. |
 | D7 | Utiliser un **`Directory.Build.props`** et un **`Directory.Packages.props`**. | `Src/Directory.Build.props` regroupe les paramètres communs (cible `net10.0-windows`, WinForms, signature, métadonnées). `Src/Directory.Packages.props` active la gestion centralisée des versions NuGet (`ManagePackageVersionsCentrally`). | Lot 1. Aucun package externe à ce jour. |
 | D8 | Remplacer les **`AssemblyInfo.cs`** par leur équivalent moderne. | Les 4 `Properties/AssemblyInfo.cs` sont supprimés. Titre, société, copyright et versions sont générés par le SDK depuis les propriétés MSBuild. `ComVisible(false)` passe en `<AssemblyAttribute>`. Les `Guid` d'assembly ne sont pas repris : ils ne servent qu'à l'exposition COM, non utilisée. `AssemblyVersion` reste à **2.0.0.0**, valeur référencée par les attributs `[Designer("…")]`. | Lot 1. |
+| D9 | Question 1 (issue #1) : remplacer la simulation de touches `keybd_event` ? → **solution 2 retenue**. La démo doit illustrer ce cas, et le test doit être décrit dans l'issue. | `PopupWindowHelper.ShowPopup` place le focus avec `popup.SelectNextControl(null, true, true, true, true)` : le focus est déplacé **dans le popup uniquement**. Le P/Invoke `keybd_event` est supprimé. La démo ajoute un cas de test dans la bande « Colors (B2) ». | Lot 4 terminé. Test manuel ajouté au lot 5 (§4.3 bis). |
 
 **Structure du package NuGet** attendue d'après la documentation du WinForms Designer SDK (**à valider avec le vrai package dans Visual Studio**) :
 
@@ -188,6 +189,19 @@ Dans Visual Studio sous Windows, avec le package NuGet :
 - [ ] éditeurs `LargeImageIndex` / `SmallImageIndex` ;
 - [ ] code généré correct dans `*.Designer.cs`, et rechargement du formulaire sans erreur.
 
+### 4.3 bis Test du focus dans le popup de bande (D9)
+
+Dans la démo, sous Windows :
+1. Activer la bande **« Colors (B2) »**.
+2. Réduire la barre (case *Collapsed* ou bouton de réduction).
+3. Cliquer sur la zone réduite de la barre : la bande s'ouvre dans un **popup**.
+- [ ] Le champ **« First field »** a le focus (curseur visible) ; l'indicateur affiche `Focus: textBoxPopupFirst`.
+- [ ] **Tab** passe à « Second field » puis à « OK » ; **Maj+Tab** revient en arrière.
+- [ ] La barre de titre de la fenêtre principale **reste active** pendant que le popup est ouvert.
+- [ ] Clic en dehors du popup, ou bascule vers une autre application (Alt+Tab) : le popup se **ferme**.
+- [ ] Aucune frappe n'est envoyée à une autre fenêtre (régression impossible avec l'ancien `keybd_event`, à confirmer).
+- [ ] Même test avec le mode arabe (RTL) : le popup s'ouvre à gauche de la barre.
+
 ### 4.4 Répartition
 
 | Qui | Quoi |
@@ -215,7 +229,7 @@ Build réalisé avec le **SDK .NET 10.0.115** (Linux, `EnableWindowsTargeting`).
 | 1 : projets SDK, `.slnx`, `Directory.*.props`, suppression des `AssemblyInfo.cs` | ✅ fait | `5a73604`, `81cea29` |
 | 2 : sérialisation héritée | ✅ fait | `c8f3688` |
 | 3 : compilation propre | ✅ fait : **0 avertissement, 0 erreur** (Release, build complet) | `dc35676` |
-| 4 : P/Invoke x64 | ✅ fait (sauf remplacement de `keybd_event` : question 1 dans l'issue) | `dc35676` |
+| 4 : P/Invoke x64 et `keybd_event` | ✅ fait (`keybd_event` remplacé par `SelectNextControl`, D9) | `dc35676`, voir l'historique |
 | 5 : validation visuelle | ⏳ à faire **par le propriétaire**, sous Windows | – |
 | 6 : designers | 🔶 préparé (package), validation **par le propriétaire** dans Visual Studio | lot 7 |
 | 7 : installeur, `Bin/`, package NuGet | ✅ fait ; publication **par le propriétaire** | voir l'historique de la branche |

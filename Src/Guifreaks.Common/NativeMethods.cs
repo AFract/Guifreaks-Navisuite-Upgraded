@@ -69,7 +69,6 @@ namespace Guifreaks.Common
       public const int WM_NCRBUTTONDOWN = 0x0A4;
       public const int WM_NCMBUTTONDOWN = 0x0A7;
 
-      public const int KEYEVENTF_KEYUP = 0x0002;
 
       public const int HTTRANSPARENT = -1;
       public const int HTLEFT = 10;
@@ -103,7 +102,7 @@ namespace Guifreaks.Common
       
 
       // Signatures corrigées pour le 64 bits (migration .NET 10, cible Windows x64) :
-      // WPARAM, LPARAM, LRESULT et ULONG_PTR ont la taille d'un pointeur (IntPtr / UIntPtr).
+      // WPARAM, LPARAM et LRESULT ont la taille d'un pointeur (IntPtr / UIntPtr).
 
       [DllImport("user32.dll", ExactSpelling = true)]
       [return: MarshalAs(UnmanagedType.Bool)]
@@ -115,9 +114,6 @@ namespace Guifreaks.Common
       [DllImport("user32.dll", EntryPoint = "PostMessageW", ExactSpelling = true, SetLastError = true)]
       [return: MarshalAs(UnmanagedType.Bool)]
       public static extern bool PostMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
-
-      [DllImport("user32.dll", ExactSpelling = true)]
-      public static extern void keybd_event(byte bVk, byte bScan, int dwFlags, UIntPtr dwExtraInfo);
 
 
       public static int HiWord(int n)

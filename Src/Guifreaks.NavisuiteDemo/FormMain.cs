@@ -54,6 +54,7 @@ namespace Guifreaks.NavisuiteDemo
 
          InitializeComponent();
          LoadImageLists();
+         BuildPopupFocusDemo();
 
          checkBox1.DataBindings.Add(new Binding("Checked", naviBand1, "Visible",
             true, DataSourceUpdateMode.OnPropertyChanged));
@@ -80,6 +81,32 @@ namespace Guifreaks.NavisuiteDemo
 
          naviGroup1.LayoutStyle = naviBar1.LayoutStyle;
          naviGroup2.LayoutStyle = naviBar1.LayoutStyle;
+      }
+
+      /// <summary>
+      /// Cas de démonstration du focus clavier dans le popup de bande (migration .NET 10).
+      /// <para>Quand la barre est réduite, un clic sur la zone réduite ouvre la bande active
+      /// dans un popup (PopupWindowHelper). Le focus est alors placé sur le premier contrôle
+      /// du popup par SelectNextControl, au lieu de la simulation de touches keybd_event.</para>
+      /// <para>Pour tester : activer la bande « Colors (B2) », réduire la barre, cliquer sur la
+      /// zone réduite. Le champ « First field » doit avoir le focus ; Tab parcourt les contrôles
+      /// du popup ; l'indicateur affiche le contrôle qui a le focus.</para>
+      /// </summary>
+      private void BuildPopupFocusDemo()
+      {
+         Label title = new Label { Text = "Popup focus test", AutoSize = true, Location = new Point(8, 8) };
+         TextBox first = new TextBox { Name = "textBoxPopupFirst", Text = "First field", Location = new Point(8, 32), Width = 200, TabIndex = 0 };
+         TextBox second = new TextBox { Name = "textBoxPopupSecond", Text = "Second field", Location = new Point(8, 60), Width = 200, TabIndex = 1 };
+         Button ok = new Button { Name = "buttonPopupOk", Text = "OK", Location = new Point(8, 88), TabIndex = 2 };
+         Label focusIndicator = new Label { Name = "labelPopupFocus", Text = "Focus: (none)", AutoSize = true, Location = new Point(8, 120) };
+
+         foreach (Control control in new Control[] { first, second, ok })
+         {
+            control.Enter += (sender, e) => focusIndicator.Text = "Focus: " + ((Control)sender).Name;
+         }
+         ok.Click += (sender, e) => MessageBox.Show(this, "First field: " + first.Text + Environment.NewLine + "Second field: " + second.Text, "Popup focus test");
+
+         naviBand2.ClientArea.Controls.AddRange(new Control[] { title, first, second, ok, focusIndicator });
       }
 
       /// <summary>
