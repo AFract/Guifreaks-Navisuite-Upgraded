@@ -1,16 +1,32 @@
-# Évaluation : migration de Guifreaks Navisuite vers .NET 10
+# Migration .Net 10
 
-> Analyse **statique** du code (dépôt au commit `6bafe84`). Aucune compilation n'a été faite avec le SDK .NET 10 :
-> les estimations ci-dessous sont des **estimations**, pas des mesures.
+Page de suivi de la migration de **Guifreaks Navisuite** de .NET Framework 4.0 vers **.NET 10** (`net10.0-windows`).
 
-## 0. Contraintes du projet (précisées par le propriétaire du dépôt)
+**Sommaire**
+1. [Questions de départ](#1-questions-de-départ)
+2. [Constats initiaux](#2-constats-initiaux)
+3. [Arbitrages et décisions](#3-arbitrages-et-décisions)
+4. [Plan de migration](#4-plan-de-migration)
 
-- **Pas d'installeur** : le projet `Guifreaks.Installer` (WiX 3) et son MSI sont **décommissionnés**. La distribution se fera par un **package NuGet privé**, nécessaire pour que Visual Studio trouve les designers (§2.4).
-- **Aucune donnée persistée à relire** : le composant sert à afficher des informations en temps réel. La sérialisation héritée (BinaryFormatter, `sgen.exe`) peut donc être remplacée par les mécanismes natifs de .NET 10, **sans contrainte de compatibilité** avec d'anciens fichiers.
-- **Plateforme cible : Windows x64** uniquement.
-- **Support du designer Visual Studio requis** : les projets consommateurs utilisent les contrôles dans le designer WinForms. Le portage des designers (§2.4, lot 6) est donc **obligatoire**.
+> Les constats reposent sur une **analyse statique** du code (commit `6bafe84`), sans compilation avec le SDK .NET 10. Les durées sont des **estimations**, pas des mesures.
 
-## 1. État actuel
+---
+
+## 1. Questions de départ
+
+Demandes formulées par le propriétaire du dépôt au lancement de l'évaluation :
+
+- **Évaluer le coût** de la conversion du projet en .NET 10.
+- **Lister les détails techniques** : incompatibilités, sécurité, etc., en particulier l'usage de **BinaryFormatter**.
+- **Règle de travail** : travailler sur une branche dédiée ; **jamais de merge ni de push vers `master`**.
+
+---
+
+## 2. Constats initiaux
+
+Constats établis **avant** les arbitrages du §3. Ils sont conservés tels quels pour garder la trace du raisonnement. Les arbitrages en modifient certains (voir §3).
+
+### 2.1 État actuel
 
 | Projet | Type | Fichiers .cs | Lignes | Cible |
 |---|---|---|---|---|
@@ -18,16 +34,16 @@
 | Guifreaks.Navisuite | Bibliothèque (contrôles) | 45 | ~9 700 | .NET Framework 4.0 |
 | Guifreaks.Design | Designers Visual Studio | 5 | ~550 | .NET Framework 4.0 |
 | Guifreaks.NavisuiteDemo | Application WinForms (x86) | 6 | ~1 040 | .NET Framework 4.0 |
-| Guifreaks.Installer | MSI WiX 3 (`.wixproj`) | – | – | **à supprimer** |
+| Guifreaks.Installer | MSI WiX 3 (`.wixproj`) | – | – | – |
 
 - Projets au format MSBuild « ancien » (`ToolsVersion="4.0"`), avec des restes de ClickOnce et des bootstrappers .NET 3.5.
 - Pas de NuGet, pas de dépendances tierces : seulement System, System.Drawing, System.Windows.Forms, System.Design et System.Xml.
 - Le code se compose surtout de contrôles WinForms dessinés en GDI+ (`System.Drawing`, `ToolStrip`, `ProfessionalColorTable`). Ces API sont prises en charge par .NET 10 sous Windows (`net10.0-windows`).
 - Aucune API WinForms retirée de .NET Core n'est utilisée (`ContextMenu`, `MainMenu`, `MenuItem`, `StatusBar`, `ToolBar`, `DataGrid` : 0 occurrence).
 
-## 2. Points bloquants et incompatibilités
+### 2.2 Points bloquants et incompatibilités
 
-### 2.1 BinaryFormatter et sérialisation héritée
+#### 2.2.1 BinaryFormatter et sérialisation héritée
 
 | Emplacement | Constat | Impact sous .NET 10 | Action proposée |
 |---|---|---|---|
@@ -37,29 +53,28 @@
 
 **Sécurité** : BinaryFormatter est déconseillé parce qu'il permet l'exécution de code à la désérialisation de données non fiables. Ici, le seul usage réel est une ressource compilée dans l'assembly, donc une source de confiance. Le risque d'exploitation est faible. Il faut néanmoins supprimer ces données, car leur maintien bloque ou complique le build et le runtime sous .NET 9 et suivants.
 
-### 2.2 XmlSerializer et `sgen`
+#### 2.2.2 XmlSerializer et `sgen`
 
 - `Guifreaks.Navisuite.csproj` contient une étape post-build qui appelle `sgen.exe` pour générer `Guifreaks.Navisuite.XmlSerializers.dll` (type `NaviBarSettings`). `sgen.exe` est un outil .NET Framework : il ne fonctionne pas avec un projet .NET 10.
 - La démo référence cette DLL par un `HintPath` vers `..\Guifreaks.Navisuite\bin\Debug\...`, un chemin de **Debug** même en Release. C'est fragile, et la DLL est committée dans `Bin/`.
-- **Action** : supprimer l'étape `sgen`. Pas de compatibilité de format à préserver (voir §0) : on peut garder `XmlSerializer` natif ou passer à `System.Text.Json`. Dans la démo, remplacer `NaviBarSettingsSerializer` par `new XmlSerializer(typeof(NaviBarSettings))`. Le gain de performance de sgen est négligeable pour un fichier de réglages.
+- **Action** : supprimer l'étape `sgen`. Dans la démo, remplacer `NaviBarSettingsSerializer` par `new XmlSerializer(typeof(NaviBarSettings))`. Le gain de performance de sgen est négligeable pour un fichier de réglages.
 - **Sécurité** : XmlSerializer travaille sur un type fixe (`NaviBarSettings`), sans polymorphisme ni `XmlInclude`. Aucun risque de type BinaryFormatter. Pas de DTD utilisée. Rien à signaler au-delà d'une validation des valeurs chargées (par exemple `VisibleButtons` négatif).
 
-### 2.3 Code Access Security (CAS)
+#### 2.2.3 Code Access Security (CAS)
 
 - `[PermissionSet(SecurityAction.Demand, Name = "FullTrust")]` sur `NaviBarToolboxItem` : la CAS n'existe plus dans .NET Core et suivants (SYSLIB0003, sans effet). Elle disparaît avec la suppression de la classe.
 
-### 2.4 Designers Visual Studio (`Guifreaks.Design`) : principal risque
+#### 2.2.4 Designers Visual Studio (`Guifreaks.Design`) : principal risque
 
 - `NaviBarDesigner`, `NaviBandDesigner` et `NaviGroupDesigner` dérivent de `ParentControlDesigner`. Ils utilisent `DesignerVerb`, `ISelectionService`, `IComponentChangeService` et `IDesignerHost`, et surchargent `WndProc`.
 - `LargeImageIndexEditor` et `SmallImageIndexEditor` (`Guifreaks.Common`) sont des `UITypeEditor` avec une interface déroulante.
 - Pour les projets .NET (Core, 5+), Visual Studio utilise le **designer WinForms hors processus**. Les designers et les éditeurs de type qui affichent une interface doivent en général être adaptés avec le **WinForms Designer SDK** (`Microsoft.WinForms.Designer.SDK`), en séparant client et serveur. Les `ControlDesigner` simples fonctionnent souvent côté serveur, mais **il faut le vérifier dans Visual Studio**. Ce n'est pas possible sous Linux ni en CI.
 - Les attributs `Designer("Guifreaks.Design.NaviBarDesigner, Guifreaks.Design, Version=2.0.0.0, PublicKeyToken=86dab5aa2dd98116")` sont des chaînes. Elles doivent rester cohérentes avec la version et la clé de l'assembly, faute de quoi le designer est ignoré silencieusement.
-- **Requis** (§0) : le portage des designers fait partie du périmètre. Il faut prévoir de tester dans Visual Studio sous Windows : ajout depuis la boîte à outils, verbe « Add band.. », sélection et déplacement des bandes et groupes, éditeurs `LargeImageIndex` / `SmallImageIndex`, et sérialisation du code dans `*.Designer.cs`.
-- Le designer hors processus charge les assemblies de conception depuis un emplacement précis. **Distribution retenue : un package NuGet privé** (généré et publié par le propriétaire du dépôt). D'après la documentation du WinForms Designer SDK, le package doit suivre cette structure : runtime dans `lib/net10.0-windows/`, partie serveur du designer dans `lib/net10.0-windows/Design/WinForms/Server/`, et partie client (si un éditeur nécessite un client) dans `lib/net472/Design/WinForms/`. **Cette structure est à valider** dans Visual Studio avec le package réel. Une simple référence de DLL a peu de chances de suffire pour les designers.
+- **Option** : livrer d'abord les contrôles sans support de conception avancé (les contrôles restent utilisables en code et dans le designer de base), puis porter les designers dans un second temps.
 
-### 2.5 P/Invoke (`Guifreaks.Common/NativeMethods.cs`) : problème 64 bits (correction obligatoire)
+#### 2.2.5 P/Invoke (`Guifreaks.Common/NativeMethods.cs`) : problème 64 bits
 
-La démo cible actuellement **x86**. La cible est désormais **Windows x64** (§0), ce qui révèle des signatures incorrectes. **Leur correction n'est plus optionnelle.**
+La démo cible actuellement **x86**. Un projet `net10.0-windows` tourne par défaut en **x64**, ce qui révèle des signatures incorrectes :
 
 | Signature actuelle | Problème | Correction |
 |---|---|---|
@@ -72,51 +87,114 @@ Avec les appels actuels (petites valeurs), la troncature n'a probablement pas d'
 
 **Sécurité / robustesse** : `PopupWindowHelper` simule des frappes Tab et Shift+Tab via `keybd_event` pour déplacer le focus. L'entrée synthétique est globale : elle part vers la fenêtre au premier plan, pas forcément la nôtre. Elle peut aussi être bloquée par UIPI. À remplacer par `SelectNextControl` ou `Form.ProcessTabKey`.
 
-### 2.6 Affichage : DPI et polices
+#### 2.2.6 Affichage : DPI et polices
 
 - .NET Core 3.0 et suivants ont changé la police par défaut de WinForms (Microsoft Sans Serif 8,25 pt → Segoe UI 9 pt). Le mode High DPI est configurable (`ApplicationConfiguration.Initialize` / `Application.SetHighDpiMode`).
 - Le moteur de mise en page (`NaviLayoutEngineOffice`, environ 800 lignes et plus) emploie des dimensions en pixels et des polices codées en dur (`new Font("Arial", 11F, ...)`).
 - **Risque** : régressions visuelles (textes tronqués, décalages). On peut garder l'ancienne police avec `Application.SetDefaultFont(new Font("Microsoft Sans Serif", 8.25f))`. **Un test visuel manuel sous Windows à 100 %, 150 % et 200 % est nécessaire.**
 
-### 2.7 Ressources
+#### 2.2.7 Ressources
 
 - `ResourceManager("Guifreaks.NaviSuite.Resources.Text", ...)` (dans `NaviOptionsForm.cs` et `NaviLayoutEngineOffice.cs`) a un **S majuscule**, alors que le RootNamespace est `Guifreaks.Navisuite`. Cela fonctionne grâce à la recherche insensible à la casse de `ResourceManager`, mais c'est fragile. Utiliser plutôt la classe générée `Text.ResourceManager`.
 - Les ressources satellites (`ar`, `nl-nl`) sont reprises automatiquement par le SDK.
 
-### 2.8 Signature, binaires et installeur
+#### 2.2.8 Signature, binaires et installeur
 
 - **Les clés privées de signature (`Key.snk`) sont committées dans 4 projets** et le dépôt est public : n'importe qui peut produire une assembly portant la même identité forte. .NET Core et suivants ne **valident pas** les noms forts, qui ne servent plus que d'identité. Ce n'est pas une faille exploitable en soi, mais il ne faut jamais réutiliser cette clé ailleurs. Options : garder la clé pour la compatibilité binaire, ou supprimer la signature.
 - `Bin/` contient des binaires compilés (`.dll`, `.exe`, `.msi`, `.cab`, `.wixpdb`) qui ne correspondent pas forcément aux sources. À supprimer du dépôt et à générer par CI.
-- Installeur **WiX 3** : **décommissionné** (§0). On supprime `Src/Guifreaks.Installer/`, son entrée dans la solution, ainsi que `Guifreaks.Installer.msi`, `.wixpdb` et `cab1.cab` dans `Bin/`. Les projets consommateurs utilisent le package NuGet privé (§2.4).
-- Plateforme : bibliothèques en `AnyCPU` (elles s'exécutent en x64), démo en `<PlatformTarget>x64</PlatformTarget>` / `<RuntimeIdentifier>win-x64</RuntimeIdentifier>`.
+- Installeur **WiX 3** : WiX 3 est en fin de vie. Il installait les DLL pour Visual Studio et .NET Framework. Pour une bibliothèque .NET 10, la distribution normale est un **package NuGet**, qui sait aussi transporter les designers hors processus. Recommandation : abandonner le MSI.
 
-### 2.9 Divers
+#### 2.2.9 Divers
 
 - La classe `NaviControl` est dupliquée (`Guifreaks.Common.NaviControl` et `Guifreaks.Navisuite.NaviControl`). Ce n'est pas bloquant ; c'est une dette à clarifier.
 - `Guifreaks.Navisuite` référence `System.Design, Version=2.0.0.0` sans l'utiliser dans le code d'exécution. La référence disparaît avec le passage au format SDK.
 - `AnimationCache` utilise `System.Windows.Forms.Timer` : compatible.
 
-## 3. Estimation du coût
+
+### 2.3 Estimation initiale (avant arbitrages)
 
 Hypothèses : une personne qui connaît WinForms, sous Windows avec Visual Studio 2026 (ou 2022 17.14+ si le SDK .NET 10 y est pris en charge, **à vérifier**). Cible `net10.0-windows`, C# moderne, `Nullable` désactivé au départ.
 
 | # | Lot | Estimation | Incertitude |
 |---|---|---|---|
-| 1 | Conversion des 4 csproj au format SDK (`net10.0-windows`, `UseWindowsForms`, x64), suppression de ClickOnce, des bootstrappers et de `sgen` | 0,5 – 1 j | faible |
-| 2 | Suppression de la sérialisation héritée sans compatibilité ascendante : resx `ImageStream`, `NaviBarToolboxItem`, CAS, XmlSerializers.dll | 0,25 – 0,5 j | faible |
+| 1 | Conversion des 4 csproj au format SDK (`net10.0-windows`, `UseWindowsForms`), solution `.slnx` ou `.sln`, suppression de ClickOnce, des bootstrappers et de `sgen` | 0,5 – 1 j | faible |
+| 2 | Suppression de la sérialisation héritée : resx `ImageStream`, `NaviBarToolboxItem`, CAS, XmlSerializers.dll | 0,5 j | faible |
 | 3 | Correction des erreurs et avertissements de compilation (SYSLIB*, analyseurs) | 0,5 – 1 j | moyenne (pas de build réalisé) |
-| 4 | Correction des P/Invoke pour x64 (obligatoire) et remplacement de `keybd_event` | 0,5 j | faible |
+| 4 | Correction des P/Invoke (x64) et remplacement de `keybd_event` | 0,5 j | faible |
 | 5 | Tests visuels et correction des régressions DPI/police (démo, 3 niveaux de DPI, RTL arabe) | 1 – 3 j | **élevée** |
-| 6 | Portage des designers vers le designer hors processus (SDK) — **requis** | 2 – 5 j | **élevée** |
-| 7 | Décommissionnement de l'installeur WiX, nettoyage de `Bin/`, configuration du `.nupkg` (structure des designers) et test dans un projet consommateur | 0,75 – 1,5 j | moyenne |
-| | **Total (designers inclus, périmètre requis)** | **≈ 5,5 – 12,5 j** | |
+| 6 | Portage des designers vers le designer hors processus (SDK) | 2 – 5 j | **élevée** |
+| 7 | Package NuGet, CI GitHub Actions (build Windows), nettoyage de `Bin/` et de l'installeur | 1 – 2 j | moyenne |
+| | **Total sans portage des designers (lot 6 exclu)** | **≈ 4 – 8 j** | |
+| | **Total complet** | **≈ 6 – 13 j** | |
 
 Ce sont des ordres de grandeur, établis à partir de la taille du code (~13 500 lignes) et des points ci-dessus. Seul un premier build réel sous .NET 10 permettra de resserrer la fourchette des lots 3, 5 et 6.
 
-## 4. Ordre de travail proposé
 
-1. Branche de migration (jamais de push ni de merge direct sur `master`).
-2. Lots 1 → 2 → 3 → 4 : obtenir une démo qui compile et se lance sous .NET 10.
-3. Lot 5 : validation visuelle.
-4. Décision sur les designers (lot 6) : portage requis, à valider dans Visual Studio.
-5. Lot 7 : suppression de l'installeur et de `Bin/`, package NuGet privé. La publication et le test dans un projet consommateur réel sont faits par le propriétaire.
+---
+
+## 3. Arbitrages et décisions
+
+| # | Remarque du propriétaire | Décision | Conséquence sur les constats |
+|---|---|---|---|
+| D1 | L'installeur présent dans l'application n'est pas nécessaire : il suffit de référencer les DLL dans les projets qui s'en servent. | **Décommissionner** `Guifreaks.Installer` (WiX 3), le MSI et les binaires de `Bin/`. | §2.2.8 : le portage de WiX 3 est abandonné. |
+| D2 | La sérialisation (`sgen.exe`, BinaryFormatter…) peut être remplacée par ce qui est natif. Le composant sert à afficher des informations en temps réel, **sans persistance** : aucune ancienne donnée sérialisée à relire après la migration. | Supprimer BinaryFormatter, `sgen` et la sérialisation ISerializable **sans compatibilité ascendante**. Utiliser `XmlSerializer` natif (ou `System.Text.Json`) là où c'est utile. | §2.2.1 et §2.2.2 : coût réduit, aucun format à préserver. |
+| D3 | Le composant sera utilisé sur **Windows x64**. | Bibliothèques en `AnyCPU` exécutées en x64 ; démo en `x64` / `win-x64`. | §2.2.5 : la correction des P/Invoke devient **obligatoire**. |
+| D4 | Les projets consommateurs **ont besoin du designer Visual Studio**. | Le portage des designers vers le designer hors processus est **dans le périmètre**. | §2.2.4 : le lot « designers » n'est plus optionnel. Principal risque du projet. |
+| D5 | Le propriétaire peut générer un `.nupkg` et le publier, au moins de façon privée. L'agent n'a **pas accès** à ce flux depuis sa session. | Distribution par **package NuGet privé**. Il est nécessaire pour que Visual Studio trouve les designers. La publication et les tests dans un projet consommateur réel sont faits **par le propriétaire**. | §2.2.4 et §2.2.8 : la simple référence de DLL ne suffit probablement pas pour les designers. |
+
+**Structure du package NuGet** attendue d'après la documentation du WinForms Designer SDK (**à valider avec le vrai package dans Visual Studio**) :
+
+```
+lib/net10.0-windows/                         → Guifreaks.Common.dll, Guifreaks.Navisuite.dll (runtime)
+lib/net10.0-windows/Design/WinForms/Server/  → partie serveur des designers (Guifreaks.Design)
+lib/net472/Design/WinForms/                  → partie client, seulement si un éditeur en a besoin
+```
+
+---
+
+## 4. Plan de migration
+
+### 4.1 Lots et estimation révisée
+
+| # | Lot | Contenu | Estimation | Incertitude |
+|---|---|---|---|---|
+| 1 | Projets | Conversion des 4 csproj au format SDK (`net10.0-windows`, `UseWindowsForms`, x64) ; suppression de ClickOnce, des bootstrappers, de `sgen` et de la référence `System.Design` 2.0 | 0,5 – 1 j | faible |
+| 2 | Sérialisation | Remplacement des `ImageStream` du resx de la démo par des PNG intégrés ; suppression de `NaviBarToolboxItem` (code mort), de la CAS et de `Guifreaks.Navisuite.XmlSerializers.dll` ; `new XmlSerializer(typeof(NaviBarSettings))` dans la démo | 0,25 – 0,5 j | faible |
+| 3 | Compilation | Correction des erreurs et avertissements (SYSLIB*, analyseurs) ; ressources via `Text.ResourceManager` | 0,5 – 1 j | moyenne |
+| 4 | Natif x64 | Signatures `SendMessage`, `PostMessage` et `keybd_event` corrigées pour le 64 bits ; remplacement de `keybd_event` par `SelectNextControl` / `ProcessTabKey` | 0,5 j | faible |
+| 5 | Rendu | Tests visuels de la démo : 100 / 150 / 200 % de DPI, police par défaut, arabe (RTL) ; corrections de mise en page | 1 – 3 j | **élevée** |
+| 6 | Designers | Portage de `NaviBarDesigner`, `NaviBandDesigner`, `NaviGroupDesigner` et des éditeurs `Large/SmallImageIndexEditor` vers le designer hors processus | 2 – 5 j | **élevée** |
+| 7 | Livraison | Suppression de `Src/Guifreaks.Installer/` et de `Bin/` ; configuration du `.nupkg` (structure ci-dessus) ; test dans un projet consommateur | 0,75 – 1,5 j | moyenne |
+| | | **Total** | **≈ 5,5 – 12,5 j** | |
+
+### 4.2 Ordre et jalons
+
+| Jalon | Lots | Critère de fin |
+|---|---|---|
+| J1 : ça compile | 1, 2, 3 | La solution compile en `net10.0-windows` sans BinaryFormatter, `sgen` ni WiX. |
+| J2 : ça tourne | 4, 5 | La démo démarre en x64 et l'affichage est validé aux 3 niveaux de DPI et en RTL. |
+| J3 : designer OK | 6 | Les contrôles fonctionnent dans le designer Visual Studio (voir 4.3). |
+| J4 : livré | 7 | Le `.nupkg` privé est publié et utilisé par un projet consommateur réel. |
+
+### 4.3 Validation du designer (J3)
+
+Dans Visual Studio sous Windows, avec le package NuGet :
+- [ ] ajout de `NaviBar` depuis la boîte à outils ;
+- [ ] verbe « Add band.. » ;
+- [ ] sélection et déplacement des bandes et des groupes ;
+- [ ] éditeurs `LargeImageIndex` / `SmallImageIndex` ;
+- [ ] code généré correct dans `*.Designer.cs`, et rechargement du formulaire sans erreur.
+
+### 4.4 Répartition
+
+| Qui | Quoi |
+|---|---|
+| Agent (sur une branche, jamais sur `master`) | Lots 1 à 4 et 7 (code et configuration du package) ; préparation du lot 6 |
+| Propriétaire | Compilation et tests sous Windows / Visual Studio (J2, J3) ; génération et publication du `.nupkg` privé (J4) ; merge vers `master` |
+
+### 4.5 Risques ouverts
+
+- **Designer hors processus** : le comportement des designers existants et des éditeurs avec interface reste à vérifier dans Visual Studio. C'est la plus grosse incertitude du chiffrage.
+- **Package NuGet** : la structure des dossiers des designers est à valider avec le vrai package.
+- **Build .NET 10 non réalisé** : les lots 3 et 5 ne pourront être resserrés qu'après un premier build réel.
+- **Clés `Key.snk` publiques** : à garder pour l'identité des assemblies (et la cohérence des attributs `Designer("…PublicKeyToken=86dab5aa2dd98116")`) ou à remplacer. Elles ne doivent jamais être réutilisées ailleurs.
