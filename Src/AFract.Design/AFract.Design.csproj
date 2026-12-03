@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>AFract.Design</RootNamespace>
+    <AssemblyName>AFract.Design</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AFract.Common\AFract.Common.csproj" />
+    <ProjectReference Include="..\AFract.Navisuite\AFract.Navisuite.csproj" />
+  </ItemGroup>
+
+</Project>

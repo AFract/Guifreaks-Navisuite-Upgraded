@@ -1,16 +1,19 @@
-# Guifreaks-Navisuite
+# AFract.Navisuite
+
+> Fork of [Guifreaks Navisuite](https://github.com/jacobmesu/Guifreaks-Navisuite) by Jacob Mesu, migrated to .NET 10. The original copyright and license notices are kept (see `LICENSE`, `Src/License.txt` and the source file headers).
+
 Outlook style navigation pane control for Windows Forms.
 
 Documentation and more details available on [Codeproject](http://www.codeproject.com/Articles/43181/A-Serious-Outlook-Style-Navigation-Pane-Control) 
 
 # Getting started
-To get started check out the source, open `Src/Guifreaks.Navisuite.slnx` and run the Guifreaks.NavisuiteDemo project.
+To get started check out the source, open `Src/AFract.Navisuite.slnx` and run the AFract.NavisuiteDemo project.
 
 Requirements: .NET 10 SDK, Windows x64 (the libraries target `net10.0-windows`).
 
 ```
-dotnet build Src/Guifreaks.Navisuite.slnx -c Release
-dotnet pack Src/Guifreaks.Navisuite.Package/Guifreaks.Navisuite.Package.csproj -c Release -o artifacts
+dotnet build Src/AFract.Navisuite.slnx -c Release
+dotnet pack Src/AFract.Navisuite.Package/AFract.Navisuite.Package.csproj -c Release -o artifacts
 ```
 
 The NuGet package contains the runtime libraries and the Visual Studio designer assembly (`Design/WinForms/Server`). See [docs/Migration-Net10.md](docs/Migration-Net10.md) for the .NET 10 migration notes.

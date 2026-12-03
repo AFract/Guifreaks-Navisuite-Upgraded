@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="AFract.Common/AFract.Common.csproj" />
+  <Project Path="AFract.Design/AFract.Design.csproj" />
+  <Project Path="AFract.Navisuite.Package/AFract.Navisuite.Package.csproj" />
+  <Project Path="AFract.Navisuite/AFract.Navisuite.csproj" />
+  <Project Path="AFract.NavisuiteDemo/AFract.NavisuiteDemo.csproj" />
+</Solution>

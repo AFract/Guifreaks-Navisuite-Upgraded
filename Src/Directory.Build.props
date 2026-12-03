@@ -1,5 +1,31 @@
 <Project>
-  <!-- Paramètres communs à tous les projets de la solution (migration .NET 10). -->
+  <!-- Paramètres communs à tous les projets de la solution AFract.Navisuite (.NET 10). -->
+
+  <!--
+    ============================================================================
+    COPYRIGHT ET LICENCE D'ORIGINE (à conserver)
+    ============================================================================
+    Ce projet est dérivé de « Guifreaks Navisuite » de Jacob Mesu
+    (dépôt d'origine : https://github.com/jacobmesu/Guifreaks-Navisuite).
+
+    Mentions de copyright d'origine, reprises telles quelles :
+
+    - En-têtes des fichiers sources et License.txt (licence BSD 3 clauses) :
+        "Copyright (c) Guifreaks - Jacob Mesu. All rights reserved."
+    - Fichier LICENSE à la racine (licence MIT) :
+        "Copyright (c) 2017 Jacob Mesu"
+    - Anciens Properties/AssemblyInfo.cs (AssemblyCompany « Guifreaks ») :
+        Guifreaks.Common        : "Copyright © Guifreaks 2009-2011"
+        Guifreaks.Navisuite     : "Copyright © Guifreaks bv 2009-2011"
+        Guifreaks.Design        : "Copyright © Guifreaks 2009-2010"
+        Guifreaks.NavisuiteDemo : "Copyright © Guifreaks 2009-2010"
+
+    Les en-têtes de licence des fichiers sources, License.txt et LICENSE ne doivent
+    pas être modifiés. La licence BSD interdit d'utiliser le nom « Guifreaks » pour
+    promouvoir un produit dérivé sans autorisation écrite : d'où le préfixe AFract.
+    ============================================================================
+  -->
+
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
@@ -8,15 +34,19 @@
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
+
     <!-- Métadonnées d'assembly : équivalent moderne des anciens Properties/AssemblyInfo.cs
          (supprimés), générées par le SDK.
-         AssemblyVersion doit rester 2.0.0.0 tant que les attributs
-         [Designer("..., Version=2.0.0.0, PublicKeyToken=...")] la référencent. -->
-    <AssemblyVersion>2.0.0.0</AssemblyVersion>
-    <FileVersion>2.0.0.0</FileVersion>
-    <Version>2.0.0</Version>
-    <Company>Guifreaks</Company>
-    <Copyright>Copyright © Guifreaks 2009-2011</Copyright>
+         Version majeure 3 (D10). Si AssemblyVersion change, mettre à jour les attributs
+         [Designer("AFract.Design.…, AFract.Design, Version=…, PublicKeyToken=…")]. -->
+    <AssemblyVersion>3.0.0.0</AssemblyVersion>
+    <FileVersion>3.0.0.0</FileVersion>
+    <Version>3.0.0</Version>
+    <Company>AFract</Company>
+    <Authors>Jacob Mesu (Guifreaks); AFract</Authors>
+    <!-- Mentions d'origine conservées, suivies des modifications du fork. -->
+    <Copyright>Copyright © Guifreaks - Jacob Mesu 2009-2011 (Guifreaks bv). Copyright © 2017 Jacob Mesu. Modifications Copyright © 2026 AFract.</Copyright>
+
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>Key.snk</AssemblyOriginatorKeyFile>
     <Deterministic>true</Deterministic>
