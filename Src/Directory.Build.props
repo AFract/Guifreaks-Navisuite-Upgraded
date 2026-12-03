@@ -8,7 +8,8 @@
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <!-- Métadonnées d'assembly (anciennement dans Properties/AssemblyInfo.cs).
+    <!-- Métadonnées d'assembly : équivalent moderne des anciens Properties/AssemblyInfo.cs
+         (supprimés), générées par le SDK.
          AssemblyVersion doit rester 2.0.0.0 tant que les attributs
          [Designer("..., Version=2.0.0.0, PublicKeyToken=...")] la référencent. -->
     <AssemblyVersion>2.0.0.0</AssemblyVersion>
@@ -20,4 +21,14 @@
     <AssemblyOriginatorKeyFile>Key.snk</AssemblyOriginatorKeyFile>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Remplace [assembly: ComVisible(false)] des anciens AssemblyInfo.cs.
+         Les [assembly: Guid(...)] ne sont pas repris : ils ne servent qu'à l'exposition COM,
+         que ces assemblies n'utilisent pas. -->
+    <AssemblyAttribute Include="System.Runtime.InteropServices.ComVisibleAttribute">
+      <_Parameter1>false</_Parameter1>
+      <_Parameter1_IsLiteral>true</_Parameter1_IsLiteral>
+    </AssemblyAttribute>
+  </ItemGroup>
 </Project>

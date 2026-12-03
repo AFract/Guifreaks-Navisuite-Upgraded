@@ -1,0 +1,12 @@
+<Project>
+  <!-- Gestion centralisée des versions des packages NuGet (Central Package Management).
+       Les projets déclarent <PackageReference Include="..." /> sans version ;
+       la version est fixée ici, une seule fois pour toute la solution. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Aucun package externe pour l'instant. -->
+  </ItemGroup>
+</Project>
