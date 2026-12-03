@@ -39,6 +39,7 @@ using System.Windows.Forms;
 using Guifreaks.Navisuite;
 using System.IO;
 using System.Reflection;
+using System.Xml;
 using System.Xml.Serialization;
 using System.Threading;
 using System.Globalization;
@@ -213,7 +214,9 @@ namespace Guifreaks.NavisuiteDemo
                XmlSerializer serial = new XmlSerializer(typeof(NaviBarSettings));
                using (StreamReader reader = new StreamReader(fileName))
                {
-                  NaviBarSettings settings = serial.Deserialize(reader) as NaviBarSettings;
+                  // XmlReader avec les paramètres par défaut : DTD interdites (DtdProcessing.Prohibit), pas de résolution externe.
+                  using XmlReader xmlReader = XmlReader.Create(reader);
+                  NaviBarSettings settings = serial.Deserialize(xmlReader) as NaviBarSettings;
                   if (settings != null)
                   {
                      naviBar1.Settings = settings;

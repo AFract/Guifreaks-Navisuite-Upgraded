@@ -49,7 +49,7 @@ namespace Guifreaks.Common
       /// <summary>
       /// Event Handler to detect when the popup window is closed
       /// </summary>
-      private EventHandler popClosedHandler = null;
+      private FormClosedEventHandler popClosedHandler = null;
       /// <summary>
       /// Message filter to detect mouse clicks anywhere in the application
       /// whilst the popup window is being displayed.
@@ -116,10 +116,10 @@ namespace Guifreaks.Common
          popup.Location = location;
          // Make it owned by the window that's displaying it:
          owner.AddOwnedForm(popup);
-         // Respond to the Closed event in case the popup
+         // Respond to the FormClosed event in case the popup
          // is closed by its own internal means
-         popClosedHandler = new EventHandler(popup_Closed);
-         popup.Closed += popClosedHandler;
+         popClosedHandler = new FormClosedEventHandler(popup_Closed);
+         popup.FormClosed += popClosedHandler;
 
          // Show the popup:
          this.popupShowing = true;
@@ -135,14 +135,14 @@ namespace Guifreaks.Common
          // followed by a reverse-tab.
 
          // Send a Tab command:
-         NativeMethods.keybd_event((byte)Keys.Tab, 0, 0, 0);
-         NativeMethods.keybd_event((byte)Keys.Tab, 0, NativeMethods.KEYEVENTF_KEYUP, 0);
+         NativeMethods.keybd_event((byte)Keys.Tab, 0, 0, UIntPtr.Zero);
+         NativeMethods.keybd_event((byte)Keys.Tab, 0, NativeMethods.KEYEVENTF_KEYUP, UIntPtr.Zero);
 
          // Send a reverse Tab command:
-         NativeMethods.keybd_event((byte)Keys.ShiftKey, 0, 0, 0);
-         NativeMethods.keybd_event((byte)Keys.Tab, 0, 0, 0);
-         NativeMethods.keybd_event((byte)Keys.Tab, 0, NativeMethods.KEYEVENTF_KEYUP, 0);
-         NativeMethods.keybd_event((byte)Keys.ShiftKey, 0, NativeMethods.KEYEVENTF_KEYUP, 0);
+         NativeMethods.keybd_event((byte)Keys.ShiftKey, 0, 0, UIntPtr.Zero);
+         NativeMethods.keybd_event((byte)Keys.Tab, 0, 0, UIntPtr.Zero);
+         NativeMethods.keybd_event((byte)Keys.Tab, 0, NativeMethods.KEYEVENTF_KEYUP, UIntPtr.Zero);
+         NativeMethods.keybd_event((byte)Keys.ShiftKey, 0, NativeMethods.KEYEVENTF_KEYUP, UIntPtr.Zero);
 
 
          // Start filtering for mouse clicks outside the popup
@@ -151,12 +151,12 @@ namespace Guifreaks.Common
       }
 
       /// <summary>
-      /// Responds to the <see cref="System.Windows.Forms.Form.Closed"/>
+      /// Responds to the <see cref="System.Windows.Forms.Form.FormClosed"/>
       /// event from the popup form.
       /// </summary>
       /// <param name="sender">Popup form that has been closed.</param>
       /// <param name="e">Not used.</param>
-      private void popup_Closed(object sender, EventArgs e)
+      private void popup_Closed(object sender, FormClosedEventArgs e)
       {
          ClosePopup();
       }
@@ -176,10 +176,10 @@ namespace Guifreaks.Common
             if (m.Msg == NativeMethods.WM_NCACTIVATE)
             {
                // Check if the title bar will made inactive:
-               if (((int)m.WParam) == 0)
+               if (m.WParam == IntPtr.Zero)
                {
                   // If so reactivate it.
-                  NativeMethods.SendMessage(this.Handle, NativeMethods.WM_NCACTIVATE, 1, IntPtr.Zero);
+                  NativeMethods.SendMessage(this.Handle, NativeMethods.WM_NCACTIVATE, (IntPtr)1, IntPtr.Zero);
 
                   // Note it's no good to try and consume this message;
                   // if you try to do that you'll end up with windows
@@ -190,12 +190,12 @@ namespace Guifreaks.Common
             else if (m.Msg == NativeMethods.WM_ACTIVATEAPP)
             {
                // Check if the application is being deactivated.
-               if ((int)m.WParam == 0)
+               if (m.WParam == IntPtr.Zero)
                {
                   // It is so cancel the popup:
                   ClosePopup();
                   // And put the title bar into the inactive state:
-                  NativeMethods.PostMessage(this.Handle, NativeMethods.WM_NCACTIVATE, 0, IntPtr.Zero);
+                  NativeMethods.PostMessage(this.Handle, NativeMethods.WM_NCACTIVATE, IntPtr.Zero, IntPtr.Zero);
                }
             }
          }
@@ -219,7 +219,7 @@ namespace Guifreaks.Common
             // up:
             this.owner.RemoveOwnedForm(this.popup);
             this.popupShowing = false;
-            this.popup.Closed -= popClosedHandler;
+            this.popup.FormClosed -= popClosedHandler;
             this.popClosedHandler = null;
             this.popup.Close();
             // No longer need to filter for clicks outside the

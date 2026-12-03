@@ -102,17 +102,23 @@ namespace Guifreaks.Common
       } 
       
 
-      [DllImport("user32.dll", CharSet = CharSet.Auto)]
-      public static extern int AnimateWindow(IntPtr hwand, int dwTime, int dwFlags);
+      // Signatures corrigées pour le 64 bits (migration .NET 10, cible Windows x64) :
+      // WPARAM, LPARAM, LRESULT et ULONG_PTR ont la taille d'un pointeur (IntPtr / UIntPtr).
 
-      [DllImport("user32", CharSet = CharSet.Auto)]
-      public extern static int SendMessage(IntPtr handle, int msg, int wParam, IntPtr lParam);
+      [DllImport("user32.dll", ExactSpelling = true)]
+      [return: MarshalAs(UnmanagedType.Bool)]
+      public static extern bool AnimateWindow(IntPtr hwnd, int dwTime, int dwFlags);
 
-      [DllImport("user32", CharSet = CharSet.Auto)]
-      public extern static int PostMessage(IntPtr handle, int msg, int wParam, IntPtr lParam);
+      [DllImport("user32.dll", EntryPoint = "SendMessageW", ExactSpelling = true)]
+      public static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
-      [DllImport("user32")]
-      public extern static void keybd_event(byte bVk, byte bScan, int dwFlags, int dwExtraInfo);
+      [DllImport("user32.dll", EntryPoint = "PostMessageW", ExactSpelling = true, SetLastError = true)]
+      [return: MarshalAs(UnmanagedType.Bool)]
+      public static extern bool PostMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+      [DllImport("user32.dll", ExactSpelling = true)]
+      public static extern void keybd_event(byte bVk, byte bScan, int dwFlags, UIntPtr dwExtraInfo);
+
 
       public static int HiWord(int n)
       {

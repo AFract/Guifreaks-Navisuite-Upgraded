@@ -128,7 +128,7 @@ namespace Guifreaks.Design
             switch (m.Msg)
             {
                case 0x202: //WM_LBUTTONUP
-                  CheckHeaderClick(new Point(LoWord((int)m.LParam), HiWord((int)m.LParam)));
+                  CheckHeaderClick(new Point(Guifreaks.Common.NativeMethods.LoWord(m.LParam), Guifreaks.Common.NativeMethods.HiWord(m.LParam)));
                   break;
                default:
                   break;
