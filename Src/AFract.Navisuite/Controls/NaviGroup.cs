@@ -41,7 +41,7 @@ namespace AFract.Navisuite
    /// Represents a container control which can be expanded or collapsed to a header bar only. 
    /// </summary>
    [
-	Designer("AFract.Design.NaviGroupDesigner, AFract.Design, Version=3.0.0.0, Culture=neutral, PublicKeyToken=86dab5aa2dd98116"),
+	Designer("AFract.Design.NaviGroupDesigner, AFract.Design, Version=3.0.0.0, Culture=neutral, PublicKeyToken=6ab372b87c86c73c"),
    ToolboxItem(true),
    ToolboxBitmap(typeof(NaviGroup))
    ]

@@ -42,7 +42,7 @@ namespace AFract.Navisuite
    /// 
    /// </summary>
    [
-	Designer("AFract.Design.NaviBarDesigner, AFract.Design, Version=3.0.0.0, Culture=neutral, PublicKeyToken=86dab5aa2dd98116"),
+	Designer("AFract.Design.NaviBarDesigner, AFract.Design, Version=3.0.0.0, Culture=neutral, PublicKeyToken=6ab372b87c86c73c"),
    DefaultEvent("activeBandChanged"),
    DefaultProperty("Bands"),
 	ToolboxItem(true),

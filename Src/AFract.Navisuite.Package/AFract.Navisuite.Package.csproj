@@ -17,7 +17,10 @@
     <Title>AFract Navisuite</Title>
     <Description>Outlook style navigation pane control for Windows Forms (.NET 10, Windows x64), with Visual Studio designer support. Derived from Guifreaks Navisuite by Jacob Mesu.</Description>
     <PackageTags>winforms;navigation;outlook;navibar</PackageTags>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <!-- Le projet d'origine porte deux licences : MIT (fichier LICENSE, 2017) et BSD 3 clauses
+         (en-têtes des sources, License.txt). Les deux s'appliquent ; leurs textes, non modifiés,
+         sont inclus dans le dossier licenses/ du package (D12). -->
+    <PackageLicenseExpression>MIT AND BSD-3-Clause</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/AFract/Guifreaks-Navisuite-Upgraded</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
@@ -39,6 +42,9 @@
   <ItemGroup>
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
 
+    <!-- Textes de licence d'origine (contenu inchangé). -->
+    <None Include="..\AFract.Navisuite\License.txt" Pack="true" PackagePath="licenses\BSD-3-Clause\License.txt" Visible="false" />
+
     <!-- Runtime : référencé par les projets consommateurs. -->
     <None Include="$([System.String]::Format('$(_PkgOut)', 'AFract.Common'))AFract.Common.dll" Pack="true" PackagePath="lib\$(_PkgLibTfm)\" Visible="false" />
     <None Include="$([System.String]::Format('$(_PkgOut)', 'AFract.Navisuite'))AFract.Navisuite.dll" Pack="true" PackagePath="lib\$(_PkgLibTfm)\" Visible="false" />
@@ -49,5 +55,14 @@
          Structure à valider dans Visual Studio (voir docs/Migration-Net10.md, D5). -->
     <None Include="$([System.String]::Format('$(_PkgOut)', 'AFract.Design'))AFract.Design.dll" Pack="true" PackagePath="lib\$(_PkgLibTfm)\Design\WinForms\Server\AFract.Design.dll" Visible="false" />
   </ItemGroup>
+
+  <!-- LICENSE (MIT) n'a pas d'extension : NuGet le traiterait comme un dossier cible.
+       On le copie tel quel en LICENSE.txt dans obj/ avant le packaging. -->
+  <Target Name="IncludeMitLicense" BeforeTargets="_GetPackageFiles">
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)..\..\LICENSE" DestinationFiles="$(IntermediateOutputPath)LICENSE.txt" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <None Include="$(IntermediateOutputPath)LICENSE.txt" Pack="true" PackagePath="licenses\MIT\LICENSE.txt" Visible="false" />
+    </ItemGroup>
+  </Target>
 
 </Project>

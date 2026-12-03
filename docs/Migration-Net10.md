@@ -149,8 +149,9 @@ Ce sont des ordres de grandeur, établis à partir de la taille du code (~13 500
 | D9 | Question 1 (issue #1) : remplacer la simulation de touches `keybd_event` ? → **solution 2 retenue**. La démo doit illustrer ce cas, et le test doit être décrit dans l'issue. | `PopupWindowHelper.ShowPopup` place le focus avec `popup.SelectNextControl(null, true, true, true, true)` : le focus est déplacé **dans le popup uniquement**. Le P/Invoke `keybd_event` est supprimé. La démo ajoute un cas de test dans la bande « Colors (B2) ». | Lot 4 terminé. Test manuel ajouté au lot 5 (§4.3 bis). |
 | D10 | Prévoir un **incrément de version majeur**. | Version majeure suivante : **3.0.0**. À appliquer à `AssemblyVersion` (aujourd'hui figée à 2.0.0.0), `FileVersion` et au package NuGet (aujourd'hui `3.0.0-preview.1`). **Les attributs `[Designer("…, Version=2.0.0.0, …")]` doivent être mis à jour en même temps**, sinon Visual Studio ne trouve plus les designers. | ✅ Fait (lot 8). |
 | D11 | Envisager un **changement de préfixe** (`Guifreaks.*`). | **Préfixe retenu : `AFract`** (réponse à la question 2). `Guifreaks.*` devient `AFract.*` pour les dossiers, projets, assemblies, espaces de noms, la solution (`AFract.Navisuite.slnx`) et le package NuGet (`AFract.Navisuite`). Les **informations de copyright d'origine** sont reprises intégralement dans `Directory.Build.props` (commentaire et propriété `Copyright`). | ✅ Fait (lot 8). Changement cassant pour les projets consommateurs (§6.1). |
-| D12 | **Examiner la licence** du projet original. | Analyse à mener ; premiers constats au §6.2. **Avant toute diffusion** du package, même privée. | À faire. |
+| D12 | **Examiner la licence** du projet original. | Premiers constats au §6.2. **Décision (réponse à la question 3)** : inclure **les deux licences** dans le package. Le `.nupkg` déclare `MIT AND BSD-3-Clause` et contient `licenses/MIT/LICENSE.txt` (copie de `LICENSE`) et `licenses/BSD-3-Clause/License.txt` (copie de `AFract.Navisuite/License.txt`), contenus vérifiés identiques aux originaux. | ✅ Fait. |
 | D13 | Licence : **ne pas toucher les en-têtes**. | Les en-têtes de licence des fichiers sources (BSD 3 clauses), `LICENSE` (MIT) et les deux `License.txt` restent **inchangés**. Le renommage exclut le bloc `#region License and Copyright`. Vérifié : les 63 en-têtes sont identiques à l'original. | ✅ Appliqué au lot 8. |
+| D14 | Générer un **nouveau `Key.snk`** (réponse à la question 2). | Une **clé unique** `Src/Key.snk` (RSA 2048) remplace les 4 clés d'origine. Elle est référencée par `Directory.Build.props` et partagée par toutes les assemblies. Nouveau jeton : **`6ab372b87c86c73c`**, reporté dans les attributs `[Designer]`. | ✅ Fait. La clé est **versionnée dans un dépôt public** : elle n'apporte pas de secret, ce qui est sans incidence sous .NET 10, qui ne valide pas les noms forts (identité d'assembly uniquement). |
 
 **Structure du package NuGet** attendue d'après la documentation du WinForms Designer SDK (**à valider avec le vrai package dans Visual Studio**) :
 
@@ -326,7 +327,7 @@ Dépôt d'origine : `jacobmesu/Guifreaks-Navisuite`. Ce dépôt en est un fork.
 | Projets / assemblies / espaces de noms | `Guifreaks.Common`, `Guifreaks.Navisuite`, `Guifreaks.Design`, `Guifreaks.NavisuiteDemo` | `AFract.Common`, `AFract.Navisuite`, `AFract.Design`, `AFract.NavisuiteDemo` |
 | Package NuGet | `Guifreaks.Navisuite` 3.0.0-preview.1 | `AFract.Navisuite` **3.0.0-preview.1** (préversion jusqu'à validation des lots 5 et 6) |
 | `AssemblyVersion` / `FileVersion` | 2.0.0.0 | **3.0.0.0** |
-| Attributs `[Designer]` | `Guifreaks.Design.…, Version=2.0.0.0` | `AFract.Design.…, Version=3.0.0.0, PublicKeyToken=86dab5aa2dd98116` (vérifié dans la DLL compilée) |
+| Attributs `[Designer]` | `Guifreaks.Design.…, Version=2.0.0.0` | `AFract.Design.…, Version=3.0.0.0, PublicKeyToken=6ab372b87c86c73c` (nouvelle clé, D14 ; vérifié dans la DLL compilée) |
 | `Company` / `Authors` | Guifreaks | `AFract` / `Jacob Mesu (Guifreaks); AFract` |
 | `Copyright` | variable selon le projet | Mentions d'origine conservées, puis « Modifications Copyright © 2026 AFract » ; détail complet en commentaire dans `Directory.Build.props` |
 | Noms de ressources en dur | `"Guifreaks.NaviSuite.Resources.Text"` | classe générée `AFract.Navisuite.Resources.Text.ResourceManager` |
@@ -335,7 +336,7 @@ Dépôt d'origine : `jacobmesu/Guifreaks-Navisuite`. Ce dépôt en est un fork.
 **Non modifié :**
 - les en-têtes de licence, `LICENSE` et les `License.txt` (D13) ;
 - la chaîne `case "Office Guifreaks":` de la démo (branche vide, sans rapport avec l'identité technique) ;
-- les **clés de signature** `Key.snk`, réutilisées. Les jetons sont donc inchangés (Design : `86dab5aa2dd98116`). Les clés restent publiques dans le dépôt : à remplacer si vous le souhaitez (question 2, point non tranché).
+- ~~les clés de signature `Key.snk`, réutilisées~~ → remplacées ensuite par une clé unique (D14), nouveau jeton `6ab372b87c86c73c`.
 
 **Vérifié :** 0 avertissement et 0 erreur ; package `AFract.Navisuite.3.0.0-preview.1.nupkg` à la même structure qu'avant ; un projet consommateur qui le référence compile ; aucune chaîne `Guifreaks.` dans `AFract.Navisuite.dll`.
 

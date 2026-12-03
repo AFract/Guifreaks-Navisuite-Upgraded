@@ -47,8 +47,11 @@
     <!-- Mentions d'origine conservées, suivies des modifications du fork. -->
     <Copyright>Copyright © Guifreaks - Jacob Mesu 2009-2011 (Guifreaks bv). Copyright © 2017 Jacob Mesu. Modifications Copyright © 2026 AFract.</Copyright>
 
+    <!-- Clé de nom fort unique, partagée par toutes les assemblies (générée pour le fork AFract,
+         remplace les 4 Key.snk d'origine). Si elle change, le PublicKeyToken change : mettre à jour
+         les attributs [Designer("AFract.Design.…, PublicKeyToken=…")]. -->
     <SignAssembly>true</SignAssembly>
-    <AssemblyOriginatorKeyFile>Key.snk</AssemblyOriginatorKeyFile>
+    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)Key.snk</AssemblyOriginatorKeyFile>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
 

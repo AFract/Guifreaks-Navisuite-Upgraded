@@ -46,7 +46,7 @@ namespace AFract.Navisuite
    /// The size of this control is controlled by the layout engine. 
    /// </remarks>
    [
-	Designer("AFract.Design.NaviBandDesigner, AFract.Design, Version=3.0.0.0, Culture=neutral, PublicKeyToken=86dab5aa2dd98116"),
+	Designer("AFract.Design.NaviBandDesigner, AFract.Design, Version=3.0.0.0, Culture=neutral, PublicKeyToken=6ab372b87c86c73c"),
    ToolboxItem(false)
    ]
    public partial class NaviBand : NaviControl
