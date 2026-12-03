@@ -305,6 +305,7 @@ Estimation : 0,5 à 1 j, plus la mise à jour des projets consommateurs.
 | `LICENSE` (racine du dépôt), README, licence affichée par GitHub | **MIT** | « Copyright (c) 2017 Jacob Mesu » |
 | En-tête de **chaque fichier source** `.cs` et `Src/Guifreaks.Navisuite/License.txt` | **BSD 3 clauses** | « Copyright (c) Guifreaks - Jacob Mesu » |
 | Article CodeProject cité par le README | **non vérifié** | – |
+| Anciens `Properties/AssemblyInfo.cs` (`AssemblyCompany` « Guifreaks ») | – | `Guifreaks.Common` : « Copyright © Guifreaks 2009-2011 » ; `Guifreaks.Navisuite` : « Copyright © Guifreaks bv 2009-2011 » ; `Guifreaks.Design` et `Guifreaks.NavisuiteDemo` : « Copyright © Guifreaks 2009-2010 » |
 
 Dépôt d'origine : `jacobmesu/Guifreaks-Navisuite`. Ce dépôt en est un fork.
 

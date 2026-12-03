@@ -2,46 +2,11 @@
   <!-- Paramètres communs à tous les projets de la solution AFract.Navisuite (.NET 10). -->
 
   <!--
-    ============================================================================
-    COPYRIGHT ET LICENCE D'ORIGINE (à conserver)
-    ============================================================================
-    Ce projet est dérivé de « Guifreaks Navisuite » de Jacob Mesu
-    (dépôt d'origine : https://github.com/jacobmesu/Guifreaks-Navisuite).
-
-    Mentions de copyright d'origine, reprises telles quelles :
-
-    - En-têtes des fichiers sources et License.txt (licence BSD 3 clauses) :
-        "Copyright (c) Guifreaks - Jacob Mesu. All rights reserved."
-    - Fichier LICENSE à la racine (licence MIT) :
-        "Copyright (c) 2017 Jacob Mesu"
-    - Anciens Properties/AssemblyInfo.cs (AssemblyCompany « Guifreaks ») :
-        Guifreaks.Common        : "Copyright © Guifreaks 2009-2011"
-        Guifreaks.Navisuite     : "Copyright © Guifreaks bv 2009-2011"
-        Guifreaks.Design        : "Copyright © Guifreaks 2009-2010"
-        Guifreaks.NavisuiteDemo : "Copyright © Guifreaks 2009-2010"
-
-    AMBIGUÏTÉ DES LICENCES D'ORIGINE
-    Le projet d'origine porte deux licences différentes, sans indication de celle
-    qui prévaut :
-      - MIT (fichier LICENSE, 2017, « Jacob Mesu ») ;
-      - BSD 3 clauses (en-têtes de chaque fichier source et License.txt,
-        « Guifreaks - Jacob Mesu », 2009-2011).
-    Le fichier LICENSE est plus récent mais ne remplace pas explicitement les en-têtes.
-    Par prudence, ce fork respecte les DEUX licences simultanément :
-      - les en-têtes de licence des fichiers sources, License.txt et LICENSE sont
-        conservés sans aucune modification ;
-      - les mentions de copyright d'origine sont reprises ci-dessus et dans la
-        propriété Copyright (clauses 1 et 2 de la BSD, condition de la MIT) ;
-      - le package NuGet déclare « MIT AND BSD-3-Clause » et contient les deux textes.
-
-    CHANGEMENT DE PRÉFIXE (Guifreaks -> AFract), conforme à la licence d'origine
-    La clause 3 de la licence BSD d'origine interdit d'utiliser le nom « Guifreaks »
-    (ou celui de ses contributeurs) pour cautionner ou promouvoir un produit dérivé
-    sans autorisation écrite préalable. Les assemblies, espaces de noms et le package
-    de ce fork sont donc renommés avec le préfixe AFract. Le nom « Guifreaks » ne
-    subsiste que dans les mentions de copyright et de licence, qui doivent être
-    conservées.
-    ============================================================================
+    Dérivé de « Guifreaks Navisuite » (Jacob Mesu, https://github.com/jacobmesu/Guifreaks-Navisuite).
+    Copyright d'origine : « Guifreaks - Jacob Mesu » 2009-2011 (BSD 3 clauses, en-têtes et License.txt)
+    et « 2017 Jacob Mesu » (MIT, LICENSE). Ces fichiers et en-têtes ne doivent pas être modifiés.
+    Préfixe AFract : clause 3 de la BSD (pas d'usage du nom « Guifreaks » pour un dérivé).
+    Détails et ambiguïté MIT / BSD : docs/Migration-Net10.md (D12, §6.2).
   -->
 
   <PropertyGroup>
@@ -53,30 +18,22 @@
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
 
-    <!-- Métadonnées d'assembly : équivalent moderne des anciens Properties/AssemblyInfo.cs
-         (supprimés), générées par le SDK.
-         Version majeure 3 (D10). Si AssemblyVersion change, mettre à jour les attributs
-         [Designer("AFract.Design.…, AFract.Design, Version=…, PublicKeyToken=…")]. -->
+    <!-- Remplacent les AssemblyInfo.cs. Si AssemblyVersion change : mettre à jour les [Designer("…")]. -->
     <AssemblyVersion>3.0.0.0</AssemblyVersion>
     <FileVersion>3.0.0.0</FileVersion>
     <Version>3.0.0</Version>
     <Company>AFract</Company>
     <Authors>Jacob Mesu (Guifreaks); AFract</Authors>
-    <!-- Mentions d'origine conservées, suivies des modifications du fork. -->
     <Copyright>Copyright © Guifreaks - Jacob Mesu 2009-2011 (Guifreaks bv). Copyright © 2017 Jacob Mesu. Modifications Copyright © 2026 AFract.</Copyright>
 
-    <!-- Clé de nom fort unique, partagée par toutes les assemblies (générée pour le fork AFract,
-         remplace les 4 Key.snk d'origine). Si elle change, le PublicKeyToken change : mettre à jour
-         les attributs [Designer("AFract.Design.…, PublicKeyToken=…")]. -->
+    <!-- Clé unique du fork. Si elle change : mettre à jour le PublicKeyToken des [Designer("…")]. -->
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)Key.snk</AssemblyOriginatorKeyFile>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Remplace [assembly: ComVisible(false)] des anciens AssemblyInfo.cs.
-         Les [assembly: Guid(...)] ne sont pas repris : ils ne servent qu'à l'exposition COM,
-         que ces assemblies n'utilisent pas. -->
+    <!-- Ancien [assembly: ComVisible(false)] (les Guid COM, inutilisés, ne sont pas repris). -->
     <AssemblyAttribute Include="System.Runtime.InteropServices.ComVisibleAttribute">
       <_Parameter1>false</_Parameter1>
       <_Parameter1_IsLiteral>true</_Parameter1_IsLiteral>
