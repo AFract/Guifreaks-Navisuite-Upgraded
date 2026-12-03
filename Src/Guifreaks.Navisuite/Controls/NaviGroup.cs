@@ -91,6 +91,7 @@ namespace Guifreaks.Navisuite
       /// <summary>
       /// Gets or sets the text displayed in the header region
       /// </summary>
+      [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
       public string Caption
       {
          get { return caption; }
@@ -157,6 +158,7 @@ namespace Guifreaks.Navisuite
       /// <summary>
       /// Overriden. Gets or sets the current height of the GroupView
       /// </summary>
+      [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
       public new int Height
       {
          get { return base.Height; }
@@ -173,6 +175,7 @@ namespace Guifreaks.Navisuite
       /// <summary>
       /// Overriden. Gets or sets the ContextMenuStrip associated with this control
       /// </summary>
+      [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
       public new ContextMenuStrip ContextMenuStrip
       {
          get { return m_contextMenuStrip; }
@@ -182,6 +185,7 @@ namespace Guifreaks.Navisuite
       /// <summary>
       /// Gets or sets the shortcut menu to display when the user right-clicks the header. 
       /// </summary>
+      [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
       public ContextMenuStrip HeaderContextMenuStrip
       {
          get { return m_headerContextMenuStrip; }

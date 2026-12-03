@@ -482,6 +482,7 @@ namespace Guifreaks.Navisuite
       Category("Navigation"),
       Description("The active band")
       ]
+      [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
       public NaviBand ActiveBand
       {
          get { return activeBand; }

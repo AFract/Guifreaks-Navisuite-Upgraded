@@ -30,6 +30,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endregion
 
 using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -70,6 +71,7 @@ namespace Guifreaks.Navisuite
       /// <summary>
       /// Gets or sets the actual content of the popup form
       /// </summary>
+      [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
       public Control Content
       {
          get { return content; }
@@ -88,6 +90,7 @@ namespace Guifreaks.Navisuite
       /// <summary>
       /// Gets or sets whether the popup is resizable
       /// </summary>
+      [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
       public bool Resizable
       {
          get { return resizable; }
@@ -97,6 +100,7 @@ namespace Guifreaks.Navisuite
       /// <summary>
       /// Gets or sets a reference to the renderer responsible for drawing the popup
       /// </summary>
+      [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
       public NaviRenderer Renderer
       {
          get { return renderer; }

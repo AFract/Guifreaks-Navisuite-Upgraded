@@ -92,6 +92,7 @@ namespace Guifreaks.Navisuite
       /// <summary>
       /// Gets or sets the position in a list of this band
       /// </summary>
+      [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
       internal int Order
       {
          get { return order; }
@@ -101,6 +102,7 @@ namespace Guifreaks.Navisuite
       /// <summary>
       /// Gets or sets the original position in a list of this band
       /// </summary>
+      [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
       internal int OriginalOrder
       {
          get { return originalOrder; }
@@ -157,6 +159,7 @@ namespace Guifreaks.Navisuite
       Editor(typeof(Guifreaks.Common.LargeImageIndexEditor), typeof(System.Drawing.Design.UITypeEditor)),
       TypeConverter(typeof(LargeImageIndexConverter)),
       ]
+      [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
       public int LargeImageIndex
       {
          get { return largeImageIndex; }
@@ -177,6 +180,7 @@ namespace Guifreaks.Navisuite
       Editor(typeof(Guifreaks.Common.SmallImageIndexEditor), typeof(System.Drawing.Design.UITypeEditor)),
       TypeConverter(typeof(SmallImageIndexConverter)),
       ]
+      [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
       public int SmallImageIndex
       {
          get { return smallImageIndex; }

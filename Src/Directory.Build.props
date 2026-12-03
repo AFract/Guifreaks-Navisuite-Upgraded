@@ -1,0 +1,23 @@
+<Project>
+  <!-- Paramètres communs à tous les projets de la solution (migration .NET 10). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Permet de compiler (pas d'exécuter) depuis Linux/macOS, par ex. en CI. Sans effet sous Windows. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- Métadonnées d'assembly (anciennement dans Properties/AssemblyInfo.cs).
+         AssemblyVersion doit rester 2.0.0.0 tant que les attributs
+         [Designer("..., Version=2.0.0.0, PublicKeyToken=...")] la référencent. -->
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
+    <Version>2.0.0</Version>
+    <Company>Guifreaks</Company>
+    <Copyright>Copyright © Guifreaks 2009-2011</Copyright>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>Key.snk</AssemblyOriginatorKeyFile>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>
