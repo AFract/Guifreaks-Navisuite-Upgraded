@@ -45,7 +45,6 @@ namespace Guifreaks.Navisuite
 	Designer("Guifreaks.Design.NaviBarDesigner, Guifreaks.Design, Version=2.0.0.0, Culture=neutral, PublicKeyToken=86dab5aa2dd98116"),
    DefaultEvent("activeBandChanged"),
    DefaultProperty("Bands"),
-	//ToolboxItem("Guifreaks.Design.NaviBarToolboxItem, Guifreaks.Design, Version=2.0.0.0, Culture=neutral, PublicKeyToken=86dab5aa2dd98116"),	
 	ToolboxItem(true),
    ToolboxBitmap(typeof(NaviBar))
    ]

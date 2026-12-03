@@ -98,23 +98,15 @@
             // 
             // imageListLarge
             // 
-            this.imageListLarge.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("imageListLarge.ImageStream")));
+            this.imageListLarge.ColorDepth = System.Windows.Forms.ColorDepth.Depth32Bit;
+            this.imageListLarge.ImageSize = new System.Drawing.Size(22, 22);
             this.imageListLarge.TransparentColor = System.Drawing.Color.Transparent;
-            this.imageListLarge.Images.SetKeyName(0, "bookmark.png");
-            this.imageListLarge.Images.SetKeyName(1, "colorize.png");
-            this.imageListLarge.Images.SetKeyName(2, "history.png");
-            this.imageListLarge.Images.SetKeyName(3, "klipper.png");
-            this.imageListLarge.Images.SetKeyName(4, "wizard.png");
             // 
             // imageListSmall
             // 
-            this.imageListSmall.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("imageListSmall.ImageStream")));
+            this.imageListSmall.ColorDepth = System.Windows.Forms.ColorDepth.Depth32Bit;
+            this.imageListSmall.ImageSize = new System.Drawing.Size(16, 16);
             this.imageListSmall.TransparentColor = System.Drawing.Color.Transparent;
-            this.imageListSmall.Images.SetKeyName(0, "bookmark.png");
-            this.imageListSmall.Images.SetKeyName(1, "colorize.png");
-            this.imageListSmall.Images.SetKeyName(2, "history.png");
-            this.imageListSmall.Images.SetKeyName(3, "klipper_dock.png");
-            this.imageListSmall.Images.SetKeyName(4, "wizard.png");
             // 
             // labelPopupHeight
             // 

@@ -37,8 +37,9 @@ using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
 using Guifreaks.Navisuite;
-using Microsoft.Xml.Serialization.GeneratedAssembly;
 using System.IO;
+using System.Reflection;
+using System.Xml.Serialization;
 using System.Threading;
 using System.Globalization;
 
@@ -51,6 +52,7 @@ namespace Guifreaks.NavisuiteDemo
 			Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar");
 
          InitializeComponent();
+         LoadImageLists();
 
          checkBox1.DataBindings.Add(new Binding("Checked", naviBand1, "Visible",
             true, DataSourceUpdateMode.OnPropertyChanged));
@@ -77,6 +79,35 @@ namespace Guifreaks.NavisuiteDemo
 
          naviGroup1.LayoutStyle = naviBar1.LayoutStyle;
          naviGroup2.LayoutStyle = naviBar1.LayoutStyle;
+      }
+
+      /// <summary>
+      /// Remplit les ImageList depuis les PNG intégrés à l'assembly.
+      /// Remplace les ImageStream du resx (sérialisés par BinaryFormatter) depuis la migration .NET 10.
+      /// L'ordre des images détermine les index utilisés par les NaviBand.
+      /// </summary>
+      private void LoadImageLists()
+      {
+         AddImages(imageListLarge, "ImgLarge", "bookmark.png", "colorize.png", "history.png", "klipper.png", "wizard.png");
+         AddImages(imageListSmall, "ImgSmall", "bookmark.png", "colorize.png", "history.png", "klipper_dock.png", "wizard.png");
+      }
+
+      private static void AddImages(ImageList imageList, string folder, params string[] fileNames)
+      {
+         Assembly assembly = typeof(FormMain).Assembly;
+         foreach (string fileName in fileNames)
+         {
+            string resourceName = typeof(FormMain).Namespace + "." + folder + "." + fileName;
+            using (Stream stream = assembly.GetManifestResourceStream(resourceName)
+               ?? throw new InvalidOperationException("Ressource introuvable : " + resourceName))
+            {
+               // Copie en mémoire : Image.FromStream exige que le flux reste ouvert.
+               using (Image image = Image.FromStream(stream))
+               {
+                  imageList.Images.Add(fileName, new Bitmap(image));
+               }
+            }
+         }
       }
 
       private void naviGroup2_Click(object sender, EventArgs e)
@@ -134,7 +165,7 @@ namespace Guifreaks.NavisuiteDemo
             try
             {
                string fileName = saveFileDialogSettings.FileName;
-               NaviBarSettingsSerializer serial = new NaviBarSettingsSerializer();
+               XmlSerializer serial = new XmlSerializer(typeof(NaviBarSettings));
                using (TextWriter w = new StreamWriter(fileName))
                {
                   serial.Serialize(w, naviBar1.Settings);
@@ -179,7 +210,7 @@ namespace Guifreaks.NavisuiteDemo
             try
             {
                string fileName = openFileDialogSettings.FileName;
-               NaviBarSettingsSerializer serial = new NaviBarSettingsSerializer();
+               XmlSerializer serial = new XmlSerializer(typeof(NaviBarSettings));
                using (StreamReader reader = new StreamReader(fileName))
                {
                   NaviBarSettings settings = serial.Deserialize(reader) as NaviBarSettings;
