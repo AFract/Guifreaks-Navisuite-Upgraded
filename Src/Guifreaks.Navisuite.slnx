@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="Guifreaks.Common/Guifreaks.Common.csproj" />
   <Project Path="Guifreaks.Design/Guifreaks.Design.csproj" />
+  <Project Path="Guifreaks.Navisuite.Package/Guifreaks.Navisuite.Package.csproj" />
   <Project Path="Guifreaks.Navisuite/Guifreaks.Navisuite.csproj" />
   <Project Path="Guifreaks.NavisuiteDemo/Guifreaks.NavisuiteDemo.csproj" />
 </Solution>

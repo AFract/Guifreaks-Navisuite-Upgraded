@@ -201,3 +201,55 @@ Dans Visual Studio sous Windows, avec le package NuGet :
 - **Package NuGet** : la structure des dossiers des designers est à valider avec le vrai package.
 - **Build .NET 10 non réalisé** : les lots 3 et 5 ne pourront être resserrés qu'après un premier build réel.
 - **Clés `Key.snk` publiques** : à garder pour l'identité des assemblies (et la cohérence des attributs `Designer("…PublicKeyToken=86dab5aa2dd98116")`) ou à remplacer. Elles ne doivent jamais être réutilisées ailleurs.
+
+---
+
+## 5. Avancement et constats en cours de migration
+
+Build réalisé avec le **SDK .NET 10.0.115** (Linux, `EnableWindowsTargeting`). Le build est vérifié ; l'**exécution** et le **designer** doivent l'être sous Windows.
+
+### 5.1 État des lots
+
+| Lot | État | Commit(s) |
+|---|---|---|
+| 1 : projets SDK, `.slnx`, `Directory.*.props`, suppression des `AssemblyInfo.cs` | ✅ fait | `5a73604`, `81cea29` |
+| 2 : sérialisation héritée | ✅ fait | `c8f3688` |
+| 3 : compilation propre | ✅ fait : **0 avertissement, 0 erreur** (Release, build complet) | `dc35676` |
+| 4 : P/Invoke x64 | ✅ fait (sauf remplacement de `keybd_event` : question 1 dans l'issue) | `dc35676` |
+| 5 : validation visuelle | ⏳ à faire **par le propriétaire**, sous Windows | – |
+| 6 : designers | 🔶 préparé (package), validation **par le propriétaire** dans Visual Studio | lot 7 |
+| 7 : installeur, `Bin/`, package NuGet | ✅ fait ; publication **par le propriétaire** | voir l'historique de la branche |
+
+### 5.2 Constats nouveaux (non visibles à l'analyse statique)
+
+| Constat | Traitement |
+|---|---|
+| **WFO1000** (analyseur WinForms .NET 9+, en **erreur**) : 12 propriétés publiques ou internes de contrôles n'indiquent pas leur sérialisation dans le designer. | `[DesignerSerializationVisibility]` explicite, **à comportement identique** : `Visible` pour les 10 publiques, `Hidden` pour `Order` et `OriginalOrder` (internes, jamais sérialisées). |
+| **WFDEV004** : `Form.Closed` obsolète. | Remplacé par `Form.FormClosed` (`PopupWindowHelper`). |
+| **CA5369** (sécurité) : `XmlSerializer.Deserialize(TextReader)` dans la démo. | Lecture via `XmlReader.Create(...)` : DTD interdites. |
+| **NU1012** : le dossier `lib/` du package doit inclure la version de plateforme. | `lib/net10.0-windows7.0/` (valeur par défaut de `net10.0-windows`). |
+| **NETSDK1187** : culture `nl-nl` non normalisée. | `Text.nl-nl.resx` renommé en `Text.nl-NL.resx`. |
+| Jeton de clé publique de `Guifreaks.Design` après migration. | Vérifié : **v2.0.0.0, jeton `86dab5aa2dd98116`**, identique aux attributs `[Designer("…")]`. |
+| Éditeurs `LargeImageIndexEditor` / `SmallImageIndexEditor`. | Ils ne font que `PaintValue` (aperçu) et n'ouvrent **aucune interface**. Une partie « client » avec le WinForms Designer SDK n'est donc **probablement pas nécessaire**. À confirmer dans Visual Studio. |
+
+### 5.3 Package NuGet
+
+Projet `Src/Guifreaks.Navisuite.Package` (packaging seul). Commande :
+
+```
+dotnet pack Src/Guifreaks.Navisuite.Package/Guifreaks.Navisuite.Package.csproj -c Release -o <dossier>
+```
+
+Contenu produit (`Guifreaks.Navisuite.3.0.0-preview.1.nupkg`) :
+
+```
+lib/net10.0-windows7.0/Guifreaks.Common.dll
+lib/net10.0-windows7.0/Guifreaks.Navisuite.dll
+lib/net10.0-windows7.0/ar/Guifreaks.Navisuite.resources.dll
+lib/net10.0-windows7.0/nl-NL/Guifreaks.Navisuite.resources.dll
+lib/net10.0-windows7.0/Design/WinForms/Server/Guifreaks.Design.dll
+```
+
+Vérifié : un projet WinForms `net10.0-windows` / `win-x64` qui référence ce package (source locale) **compile sans avertissement**. Il récupère `Guifreaks.Common`, `Guifreaks.Navisuite` et les ressources satellites, mais **pas** `Guifreaks.Design`, qui reste réservé au designer.
+
+Version du package : `3.0.0-preview.1` (changement majeur de plateforme). `AssemblyVersion` reste 2.0.0.0 (voir D8). La version est modifiable dans le `.csproj` de packaging.

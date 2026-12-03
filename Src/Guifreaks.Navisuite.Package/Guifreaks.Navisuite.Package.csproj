@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Projet de packaging uniquement : produit le .nupkg Guifreaks.Navisuite.
+       Il ne contient pas de code ; il assemble les DLL des autres projets
+       selon la structure attendue par le designer WinForms hors processus. -->
+
+  <PropertyGroup>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SignAssembly>false</SignAssembly>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <IsPackable>true</IsPackable>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+
+    <PackageId>Guifreaks.Navisuite</PackageId>
+    <PackageVersion>3.0.0-preview.1</PackageVersion>
+    <Title>Guifreaks Navisuite</Title>
+    <Authors>Guifreaks</Authors>
+    <Description>Outlook style navigation pane control for Windows Forms (.NET 10, Windows x64), with Visual Studio designer support.</Description>
+    <PackageTags>winforms;navigation;outlook;navibar</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/AFract/Guifreaks-Navisuite-Upgraded</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Garantit l'ordre de build ; les sorties sont ajoutées au package ci-dessous. -->
+    <ProjectReference Include="..\Guifreaks.Common\Guifreaks.Common.csproj" PrivateAssets="all" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Guifreaks.Navisuite\Guifreaks.Navisuite.csproj" PrivateAssets="all" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Guifreaks.Design\Guifreaks.Design.csproj" PrivateAssets="all" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- Dossier lib/ du package : NuGet exige la version de plateforme (windows7.0 = valeur par défaut de net10.0-windows). -->
+    <_GfLibTfm>net10.0-windows7.0</_GfLibTfm>
+    <_GfOut>$(MSBuildThisFileDirectory)..\{0}\bin\$(Configuration)\$(TargetFramework)\</_GfOut>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+
+    <!-- Runtime : référencé par les projets consommateurs. -->
+    <None Include="$([System.String]::Format('$(_GfOut)', 'Guifreaks.Common'))Guifreaks.Common.dll" Pack="true" PackagePath="lib\$(_GfLibTfm)\" Visible="false" />
+    <None Include="$([System.String]::Format('$(_GfOut)', 'Guifreaks.Navisuite'))Guifreaks.Navisuite.dll" Pack="true" PackagePath="lib\$(_GfLibTfm)\" Visible="false" />
+    <!-- Ressources satellites (ar, nl-NL). -->
+    <None Include="$([System.String]::Format('$(_GfOut)', 'Guifreaks.Navisuite'))*\Guifreaks.Navisuite.resources.dll" Pack="true" PackagePath="lib\$(_GfLibTfm)\" Visible="false" />
+
+    <!-- Designers : partie « serveur » chargée par le designer WinForms hors processus de Visual Studio.
+         Structure à valider dans Visual Studio (voir docs/Migration-Net10.md, D5). -->
+    <None Include="$([System.String]::Format('$(_GfOut)', 'Guifreaks.Design'))Guifreaks.Design.dll" Pack="true" PackagePath="lib\$(_GfLibTfm)\Design\WinForms\Server\Guifreaks.Design.dll" Visible="false" />
+  </ItemGroup>
+
+</Project>

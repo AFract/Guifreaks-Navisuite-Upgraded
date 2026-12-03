@@ -1,6 +1,5 @@
 # Sorties de build (projets SDK)
 [Bb]in/
 [Oo]bj/
-!/Bin/
 .vs/
 *.user
