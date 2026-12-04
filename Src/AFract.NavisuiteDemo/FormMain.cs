@@ -30,11 +30,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endregion
 
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Text;
 using System.Windows.Forms;
 using AFract.Navisuite;
 using System.IO;
@@ -213,6 +209,14 @@ namespace AFract.NavisuiteDemo
          {
 				if (naviBar1.VisibleLargeButtons > 0)
 					naviBar1.VisibleLargeButtons--;
+         }
+      }
+
+      private void buttonImageListTest_Click(object sender, EventArgs e)
+      {
+         using (FormImageListTest form = new FormImageListTest())
+         {
+            form.ShowDialog(this);
          }
       }
 
