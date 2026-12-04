@@ -37,8 +37,6 @@ using System.IO;
 using System.Reflection;
 using System.Xml;
 using System.Xml.Serialization;
-using System.Threading;
-using System.Globalization;
 
 namespace AFract.NavisuiteDemo
 {
@@ -46,8 +44,6 @@ namespace AFract.NavisuiteDemo
    {
       public FormMain()
       {
-			Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar");
-
          InitializeComponent();
          LoadImageLists();
          BuildPopupFocusDemo();
@@ -144,11 +140,16 @@ namespace AFract.NavisuiteDemo
          textBoxBarLog.AppendText("BandChanged" + Environment.NewLine);
       }
 
+      /// <summary>
+      /// Démonstration de l'annulation d'un changement de bande (ActiveBandChanging), désactivable par
+      /// « Block opening of band Colors (B2) » : la bande doit pouvoir être réactivée pour le test du focus dans le popup.
+      /// </summary>
       private void naviBar1_ActiveBandChanging(object sender, AFract.Navisuite.NaviBandEventArgs e)
       {
-			if (e.NewActiveBand == naviBand2)
+			if (checkBoxBlockBand2.Checked && (e.NewActiveBand == naviBand2))
 			{
-				MessageBox.Show("Test succeeded");
+				MessageBox.Show(this, "Opening of band Colors (B2) cancelled by the ActiveBandChanging event."
+					+ Environment.NewLine + "Uncheck \"Block opening of band Colors (B2)\" to allow it.", "ActiveBandChanging");
 				e.Canceled = true;
 			}
 					

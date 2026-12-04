@@ -65,6 +65,7 @@
             checkBox1 = new System.Windows.Forms.CheckBox();
             button2 = new System.Windows.Forms.Button();
             buttonImageListTest = new System.Windows.Forms.Button();
+            checkBoxBlockBand2 = new System.Windows.Forms.CheckBox();
             button1 = new System.Windows.Forms.Button();
             textBoxBarLog = new System.Windows.Forms.TextBox();
             openFileDialogSettings = new System.Windows.Forms.OpenFileDialog();
@@ -338,7 +339,8 @@
             // 
             // buttonImageListTest
             // 
-            buttonImageListTest.Location = new System.Drawing.Point(693, 282);
+            buttonImageListTest.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
+            buttonImageListTest.Location = new System.Drawing.Point(701, 716);
             buttonImageListTest.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             buttonImageListTest.Name = "buttonImageListTest";
             buttonImageListTest.Size = new System.Drawing.Size(135, 35);
@@ -346,6 +348,20 @@
             buttonImageListTest.Text = "ImageList test";
             buttonImageListTest.UseVisualStyleBackColor = true;
             buttonImageListTest.Click += buttonImageListTest_Click;
+            // 
+            // checkBoxBlockBand2
+            // 
+            checkBoxBlockBand2.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            checkBoxBlockBand2.AutoSize = true;
+            checkBoxBlockBand2.Checked = true;
+            checkBoxBlockBand2.CheckState = System.Windows.Forms.CheckState.Checked;
+            checkBoxBlockBand2.Location = new System.Drawing.Point(371, 721);
+            checkBoxBlockBand2.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            checkBoxBlockBand2.Name = "checkBoxBlockBand2";
+            checkBoxBlockBand2.Size = new System.Drawing.Size(273, 24);
+            checkBoxBlockBand2.TabIndex = 59;
+            checkBoxBlockBand2.Text = "Block opening of band Colors (B2)";
+            checkBoxBlockBand2.UseVisualStyleBackColor = true;
             // 
             // button1
             // 
@@ -562,7 +578,7 @@
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            ClientSize = new System.Drawing.Size(883, 743);
+            ClientSize = new System.Drawing.Size(883, 770);
             Controls.Add(naviBar1);
             Controls.Add(labelPopupHeight);
             Controls.Add(textBoxPopupHeight);
@@ -588,6 +604,7 @@
             Controls.Add(checkBox1);
             Controls.Add(button2);
             Controls.Add(buttonImageListTest);
+            Controls.Add(checkBoxBlockBand2);
             Controls.Add(button1);
             Controls.Add(textBoxBarLog);
             Controls.Add(menuStrip1);
@@ -640,6 +657,7 @@
       private System.Windows.Forms.CheckBox checkBox1;
       private System.Windows.Forms.Button button2;
       private System.Windows.Forms.Button buttonImageListTest;
+      private System.Windows.Forms.CheckBox checkBoxBlockBand2;
       private System.Windows.Forms.Button button1;
       private System.Windows.Forms.TextBox textBoxBarLog;
       private System.Windows.Forms.ImageList imageListSmall;

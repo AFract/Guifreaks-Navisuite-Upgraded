@@ -197,13 +197,13 @@ Validé avec la démo (référence de projet, pas encore avec le package) :
 - [x] clic sur le bouton d'une bande : la bande est sélectionnée et activée ;
 - [x] clic sur l'en-tête d'un groupe sélectionné : `Expanded` bascule ;
 - [x] contrôle déposé dans une bande : placé dans sa `ClientArea` ;
-- [ ] liste déroulante de `LargeImageIndex` / `SmallImageIndex` (convertisseurs, côté serveur) ; la vignette d'aperçu dans la grille est abandonnée (D15) ;
+- [x] liste déroulante de `LargeImageIndex` / `SmallImageIndex` (convertisseurs, côté serveur), avec `FormImageListTest` (§5.4) : index proposés, icône du bouton mise à jour. La vignette d'aperçu dans la grille est abandonnée (D15) ;
 - [ ] mêmes tests avec le package NuGet dans un projet consommateur (J4).
 
 ### 4.3 bis Test du focus dans le popup de bande (D9)
 
 Dans la démo, sous Windows :
-1. Activer la bande **« Colors (B2) »**.
+1. Décocher **« Block opening of band Colors (B2) »**, puis activer la bande **« Colors (B2) »** (active au démarrage). Case cochée, la démo annule toute activation de cette bande et l'explique par un message : démonstration d'origine de l'annulation par `ActiveBandChanging` (message d'origine : « Test succeeded »).
 2. Réduire la barre (case *Collapsed* ou bouton de réduction).
 3. Cliquer sur la zone réduite de la barre : la bande s'ouvre dans un **popup**.
 - [ ] Le champ **« First field »** a le focus (curseur visible) ; l'indicateur affiche `Focus: textBoxPopupFirst`.
@@ -211,7 +211,7 @@ Dans la démo, sous Windows :
 - [ ] La barre de titre de la fenêtre principale **reste active** pendant que le popup est ouvert.
 - [ ] Clic en dehors du popup, ou bascule vers une autre application (Alt+Tab) : le popup se **ferme**.
 - [ ] Aucune frappe n'est envoyée à une autre fenêtre (régression impossible avec l'ancien `keybd_event`, à confirmer).
-- [ ] Même test avec le mode arabe (RTL) : le popup s'ouvre à gauche de la barre.
+- [ ] Même test avec la case **« Right to left »** cochée : le popup s'ouvre à gauche de la barre.
 
 ### 4.4 Répartition
 
@@ -266,6 +266,7 @@ Ajout : **lot 8**, version majeure et préfixe (D10, D11), estimé à 0,5 – 1 
 | **Clics sans effet** sur les boutons de bande et l'en-tête des groupes, même avec les designers du SDK. Le designer hors processus traite la souris dans son `BehaviorService` et ne transmet pas les clics à la fenêtre du contrôle : le `WndProc` des designers (interception de `WM_LBUTTONUP`) ne les reçoit jamais, même en surchargeant `GetHitTest`. | Glyphes : `GetGlyphs` ajoute un `ClickGlyph` par bouton de bande visible (`NaviBarDesigner`) et sur l'en-tête du groupe quand il est la sélection principale (`NaviGroupDesigner`, règle d'origine : un premier clic sélectionne) ; `ClickBehavior` exécute l'action au clic gauche. Le code `WndProc` est supprimé. Validé dans Visual Studio. |
 | **« Add band.. » non annulable** (`UndoUnitDiscarded` dans le journal) : la bande était créée hors transaction. | Transaction `DesignerTransaction` et `RaiseComponentChanging` / `RaiseComponentChanged` sur `Controls`. |
 | **Plantage de Visual Studio** à la recompilation avec un formulaire ouvert : `NullReferenceException` dans `DesignerHost.BeginLoad` au redémarrage du processus du designer, barre invisible ensuite. Pile entièrement dans Visual Studio. | Fermer le formulaire avant de recompiler. |
+| **Menu d'options en arabe** dans la démo : `FormMain` d'origine forçait `CurrentUICulture = new CultureInfo("ar")` au démarrage. Le composant a l'anglais pour langue neutre (`Text.resx`), plus `ar` et `nl-NL`. | Ligne supprimée : les textes suivent la langue d'affichage de Windows (anglais à défaut de traduction). Le RTL se teste par la case « Right to left » ; la traduction arabe, avec Windows en arabe. |
 | Éditeurs `LargeImageIndexEditor` / `SmallImageIndexEditor` : ils dessinent la vignette de l'image à gauche de la valeur dans la grille de propriétés (`PaintValue`). Ce dessin est fait **par Visual Studio** (.NET Framework), qui ne peut pas charger `AFract.Common` (.NET 10) : `TypeResolution: type = AFract.Common.LargeImageIndexEditor not found`, sans le préfixe du processus serveur. | Vignette **abandonnée** : il faudrait une partie client .NET Framework (projet net472, `Microsoft.DotNet.DesignTools.Client`, dossier client du package), disproportionnée pour un aperçu. La valeur reste modifiable (liste déroulante des convertisseurs, côté serveur) et le bouton de la bande, dessiné par le contrôle, affiche l'image. |
 
 ### 5.3 Package NuGet
@@ -301,6 +302,17 @@ lib/net10.0-windows7.0/Design/WinForms/Server/AFract.Design.dll
 Vérifié : un projet WinForms `net10.0-windows` / `win-x64` qui référence ce package (source locale) **compile sans avertissement**. Il récupère `AFract.Common`, `AFract.Navisuite` et les ressources satellites, mais **pas** `AFract.Design`, qui reste réservé au designer.
 
 Version du package : `3.0.0-preview.1` (changement majeur de plateforme). `AssemblyVersion` : 3.0.0.0 (D10). La version est modifiable dans le `.csproj` de packaging.
+
+
+### 5.4 Démo
+
+| Élément | Détail |
+|---|---|
+| **`FormImageListTest`** (nouveau), ouvert par le bouton « ImageList test » de `FormMain` | Formulaire de test du designer pour `LargeImageIndex` / `SmallImageIndex`. Les `ImageList` de `FormMain` sont remplies à l'exécution (`LoadImageLists`, depuis les PNG intégrés) : dans le designer, elles sont vides et la liste déroulante ne propose que « (none) ». Celles de `FormImageListTest` ont été remplies dans le designer avec les PNG de `ImgLarge/` et `ImgSmall/` : `ImageStream` dans `FormImageListTest.resx`, format standard d'un projet WinForms, lu sans erreur en .NET 10. Un premier essai avec des `Images.Add(resources.GetObject(...))` écrits à la main dans `InitializeComponent` a échoué : le designer les a ignorés puis supprimés à l'enregistrement. |
+| Case **« Block opening of band Colors (B2) »** (cochée par défaut) | La démo d'origine annule toute activation de « Colors (B2) » dans `ActiveBandChanging` (démonstration de l'annulation), avec le message « Test succeeded ». L'annulation dépend désormais de la case, pour permettre le test du focus dans le popup (§4.3 bis), et le message explique ce qui a été annulé. |
+| Culture forcée en arabe | Supprimée (voir §5.2). |
+| Disposition | Le bouton « ImageList test » et la case de blocage forment une rangée de tests sous le journal, ancrée en bas ; `ClientSize` passe de 883×743 à 883×770. |
+| **`FormMain` réenregistré par Visual Studio 2026** | `FormMain.Designer.cs` réécrit au style actuel (sans `this.`, tableaux sur une ligne). Comparaison des instructions de `InitializeComponent` avant et après, une fois neutralisées ces différences de forme : **rien de perdu** (39 champs, textes, éléments de listes, nœuds de l'arbre, événements, bandes, groupes, `ActiveBand`, `ImageList` identiques). Seule la géométrie change : `AutoScaleDimensions` passe de 6×13 à 8×20 (police par défaut de .NET), positions et tailles mises à l'échelle (≈ ×1,33 en largeur, ×1,54 en hauteur), `Margin` explicites, `ExpandedHeight` et `Height` explicites sur les `NaviGroup`. À l'exécution, l'ancien fichier subissait déjà cette mise à l'échelle (`AutoScaleMode.Font`). `FormMain.resx` : 16 entrées identiques, seules les fins de ligne changent. Le fichier `.Designer.cs` mélange désormais CRLF et LF (écrit par Visual Studio, non normalisé). |
 
 ---
 
