@@ -29,26 +29,68 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 #endregion
 
-namespace AFract.Common
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Drawing;
+
+namespace AFract.Navisuite.Common
 {
-   /// <summary>
-   /// Indicates what input has been given to the control
-   /// </summary>
-   public enum InputState
+   public class AnimationEventArgs : EventArgs
    {
-      /// <summary>
-      /// Indicates that no input has been given
-      /// </summary>
-      Normal,
+      #region Fields
+
+      Dictionary<string, int> animatables;
+      Graphics graphics;
+
+      #endregion
+
+      #region Constructor
 
       /// <summary>
-      /// Indicates that the user is currently clicking on the control
+      /// Initializes a new instance of the AnimationEventArgs class
       /// </summary>
-      Clicked,
+      public AnimationEventArgs()
+      {
+      }
 
       /// <summary>
-      /// Indicates that the user is currently hovering the control with the mouse
+      /// Initializes a new instance of the AnimationEventArgs class
       /// </summary>
-      Hovered
+      /// <param name="graphics"></param>
+      public AnimationEventArgs(Graphics graphics)
+         : this()
+      {
+         this.graphics = graphics;
+      }
+      
+      /// <summary>
+      /// Initializes a new instance of the AnimationEventArgs class
+      /// </summary>
+      /// <param name="graphics"></param>
+      public AnimationEventArgs(Graphics graphics, Dictionary<string, int> animatables)
+         : this(graphics)
+      {
+         this.animatables = animatables;
+      }
+
+      #endregion
+
+      #region Properties
+
+      public Dictionary<string, int> Animatables
+      {
+         get { return animatables; }
+      }
+
+      public Graphics Graphics
+      {
+         get { return graphics; }
+      }
+
+      #endregion
+
    }
+
+   public delegate void AnimationEventHandler(object sender, AnimationEventArgs e);
 }

@@ -35,7 +35,7 @@ using System.Text;
 using Microsoft.DotNet.DesignTools.Designers;
 using AFract.Navisuite;
 
-namespace AFract.Design
+namespace AFract.Navisuite.Design
 {
    /// <summary>
    /// Enables design time mode for the ClientArea of the Band

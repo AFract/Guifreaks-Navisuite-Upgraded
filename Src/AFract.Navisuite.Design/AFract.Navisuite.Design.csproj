@@ -1,18 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <RootNamespace>AFract.Design</RootNamespace>
-    <AssemblyName>AFract.Design</AssemblyName>
+    <RootNamespace>AFract.Navisuite.Design</RootNamespace>
+    <AssemblyName>AFract.Navisuite.Design</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- Assemblies de référence seulement : le designer hors processus fournit l'implémentation à l'exécution.
-         PrivateAssets : pas de transmission à la démo, qui référence AFract.Design. -->
+         PrivateAssets : pas de transmission à la démo, qui référence AFract.Navisuite.Design. -->
     <PackageReference Include="Microsoft.WinForms.Designer.SDK" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\AFract.Common\AFract.Common.csproj" />
+    <ProjectReference Include="..\AFract.Navisuite.Common\AFract.Navisuite.Common.csproj" />
     <ProjectReference Include="..\AFract.Navisuite\AFract.Navisuite.csproj" />
   </ItemGroup>
 

@@ -36,7 +36,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Drawing;
 using System.Windows.Forms;
-using AFract.Common;
+using AFract.Navisuite.Common;
 
 namespace AFract.Navisuite
 {

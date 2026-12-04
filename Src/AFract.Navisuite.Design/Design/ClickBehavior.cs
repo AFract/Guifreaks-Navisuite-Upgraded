@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using Microsoft.DotNet.DesignTools.Designers.Behaviors;
 
-namespace AFract.Design
+namespace AFract.Navisuite.Design
 {
    /// <summary>
    /// Runs an action on a left click on its <see cref="ClickGlyph"/>.

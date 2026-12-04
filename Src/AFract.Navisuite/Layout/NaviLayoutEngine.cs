@@ -31,7 +31,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using System.Windows.Forms.Layout;
 using System.Drawing;
-using AFract.Common;
+using AFract.Navisuite.Common;
 
 namespace AFract.Navisuite
 {

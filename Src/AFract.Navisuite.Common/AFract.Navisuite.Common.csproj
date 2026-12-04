@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>AFract.Navisuite.Common</RootNamespace>
+    <AssemblyName>AFract.Navisuite.Common</AssemblyName>
+  </PropertyGroup>
+
+</Project>

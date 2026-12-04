@@ -29,31 +29,55 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 #endregion
 
-using System.Collections.Generic;
+using System;
 
-namespace AFract.Common
+namespace AFract.Navisuite.Common
 {
    /// <summary>
-   /// Represents an object which can be observed by <see cref="IObserver"/> objects. 
+   /// This class contains additional info about an add or remove operation
+   /// For more information see <see cref="ChildControlCollection"/>
    /// </summary>
-   /// <remarks>
-   /// The IObservable object is responsible for notifying the objects that observes 
-   /// the object by calling the Notify method 
-   /// </remarks>
-   public interface IObservable
+   public class ExtCollectionEventArgs : EventArgs
    {
-      /// <summary>
-      /// Contains the observers currently observing this object
-      /// </summary>
-      List<IObserver> Observers { get; }
+      #region Fields
 
+      private Object m_item;
+
+      #endregion
+
+      #region Constructor
 
       /// <summary>
-      /// Notifies the observer in the available in the list <see cref="Observers"/>
+      /// Initializes a new instance of the CollectionEventArgs class
       /// </summary>
-      /// <param name="obj">The observable object</param>
-      /// <param name="id">An identification which caused this notification</param>
-      /// <param name="arguments">Additional arguments</param>
-      void NotifyObservers(IObservable obj, string id, object arguments);
+      public ExtCollectionEventArgs()
+      {
+      }
+
+      /// <summary>
+      /// Initializes a new instance of the CollectionEventArgs class
+      /// </summary>
+      /// <param name="item">Item which changed the collection</param>
+      public ExtCollectionEventArgs(object item)
+      {
+         m_item = item;
+      }
+
+      #endregion
+
+      #region Properties
+
+      /// <summary>
+      /// Gets the item which changed the collection
+      /// </summary>
+      public Object Item
+      {
+         get { return m_item; }
+         set { m_item = value; }
+      }
+
+      #endregion
    }
+
+   public delegate void CollectionEventHandler(object sender, ExtCollectionEventArgs e);
 }

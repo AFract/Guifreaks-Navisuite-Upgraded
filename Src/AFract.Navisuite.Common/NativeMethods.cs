@@ -35,7 +35,7 @@ using System.Text;
 using System.Runtime.InteropServices;
 using System.Drawing;
 
-namespace AFract.Common
+namespace AFract.Navisuite.Common
 {
    public static class NativeMethods
    {

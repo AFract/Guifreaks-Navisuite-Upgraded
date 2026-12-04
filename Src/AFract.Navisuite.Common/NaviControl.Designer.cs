@@ -1,4 +1,4 @@
-﻿namespace AFract.Common
+﻿namespace AFract.Navisuite.Common
 {
    partial class NaviControl
    {

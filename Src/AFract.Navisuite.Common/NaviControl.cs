@@ -31,59 +31,57 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using System;
 using System.Collections.Generic;
-using System.Text;
-using System.Drawing.Design;
-using System.Collections;
-using System.Windows.Forms;
-using System.Drawing;
 using System.ComponentModel;
+using System.Diagnostics;
+using System.Text;
+using System.Windows.Forms;
 
-namespace AFract.Common
+namespace AFract.Navisuite.Common
 {
-   public class SmallImageIndexEditor : UITypeEditor
+   /// <summary>
+   /// Represents a control with customizable drawing and layout styles
+   /// </summary>
+   [ToolboxItem(false)]
+   public partial class NaviControl : ContainerControl
    {
-      object instance;
+      // fields
+      bool useAnimations;
 
-      public override bool GetPaintValueSupported(
-         ITypeDescriptorContext context)
+      #region Constructors
+
+      /// <summary>
+      /// Initializes a new instance of the NaviControl
+      /// </summary>
+      public NaviControl()
       {
-         instance = context.Instance;
-         return true;
+         InitializeComponent();
       }
 
-      public override void PaintValue(PaintValueEventArgs pe)
+      /// <summary>
+      /// Initializes a new instance of the NaviControl
+      /// </summary>
+      /// <param name="container">The parent container</param>
+      public NaviControl(IContainer container)
       {
-         Image image = null;
-         int imageIndex = 0;
-
-         if (!int.TryParse(pe.Value.ToString(), out imageIndex))
-            return;
-
-         ImageList imageList = null;
-
-         PropertyDescriptorCollection PropertyCollection
-                           = TypeDescriptor.GetProperties(instance);
-
-         PropertyDescriptor property;
-         if ((property = PropertyCollection.Find("SmallImages", false)) != null)
-            imageList = (ImageList)property.GetValue(instance);
-
-         if ((imageList != null) && (imageList.Images.Count > imageIndex) && (imageIndex >= 0))
-         {
-            image = imageList.Images[imageIndex];
-         }
-
-         if (imageIndex < 0 || image == null)
-         {
-            pe.Graphics.DrawLine(Pens.Black, pe.Bounds.X + 1, pe.Bounds.Y + 1,
-               pe.Bounds.Right - 1, pe.Bounds.Bottom - 1);
-            pe.Graphics.DrawLine(Pens.Black, pe.Bounds.Right - 1, pe.Bounds.Y + 1,
-               pe.Bounds.X + 1, pe.Bounds.Bottom - 1);
-         }
-         else
-         {
-            pe.Graphics.DrawImage(image, pe.Bounds);
-         }
+         container.Add(this);
+         InitializeComponent();
       }
+
+      #endregion
+
+      #region Properties
+
+      /// <summary>
+      /// Defines whether animations should be used
+      /// </summary>
+      [DefaultValue(false)]
+      public bool UseAnimations
+      {
+         get { return useAnimations; }
+         set { useAnimations = value; }
+      }
+
+      #endregion
+
    }
 }

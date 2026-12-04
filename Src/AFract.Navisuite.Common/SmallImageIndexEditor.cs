@@ -32,79 +32,58 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using System;
 using System.Collections.Generic;
 using System.Text;
-using System.Windows.Forms;
-using System.Globalization;
-using System.ComponentModel;
+using System.Drawing.Design;
 using System.Collections;
+using System.Windows.Forms;
+using System.Drawing;
+using System.ComponentModel;
 
-namespace AFract.Common
+namespace AFract.Navisuite.Common
 {
-   public class SmallImageIndexConverter : ImageIndexConverter
+   public class SmallImageIndexEditor : UITypeEditor
    {
-      public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+      object instance;
+
+      public override bool GetPaintValueSupported(
+         ITypeDescriptorContext context)
       {
-         if (value is string)
-         {
-            int result = -1;
-            string text = value.ToString();
-            if (!text.Equals("(none)") && !(string.IsNullOrEmpty(text)))
-            {
-               int.TryParse(text, out result);
-            }
-            return result;
-         }
-         else
-            return null;
+         instance = context.Instance;
+         return true;
       }
 
-      public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+      public override void PaintValue(PaintValueEventArgs pe)
       {
-         if (value is Int32)
-         {
-            int number = (int)value;
-            if (number >= 0)
-               return number.ToString();
-            else
-               return "(none)";
-         }
-         else
-            return null;
-      }
+         Image image = null;
+         int imageIndex = 0;
 
-      public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext context)
-      {
+         if (!int.TryParse(pe.Value.ToString(), out imageIndex))
+            return;
+
          ImageList imageList = null;
 
          PropertyDescriptorCollection PropertyCollection
-                           = TypeDescriptor.GetProperties(context.Instance);
+                           = TypeDescriptor.GetProperties(instance);
 
          PropertyDescriptor property;
          if ((property = PropertyCollection.Find("SmallImages", false)) != null)
-            imageList = (ImageList)property.GetValue(context.Instance);
+            imageList = (ImageList)property.GetValue(instance);
 
-         if (imageList != null)
+         if ((imageList != null) && (imageList.Images.Count > imageIndex) && (imageIndex >= 0))
          {
-            ArrayList imgIdx = new ArrayList();
-            imgIdx.Add(-1);
-            for (int i = 0; i < imageList.Images.Count; i++)
-            {
-               imgIdx.Add(i);
-            }
-
-            return new StandardValuesCollection(imgIdx);
+            image = imageList.Images[imageIndex];
          }
 
-         return new StandardValuesCollection(new int[1] { -1 });
-      }
-
-      public override bool GetStandardValuesSupported(ITypeDescriptorContext context)
-      {
-         if (context.Instance != null)
-            return true;
+         if (imageIndex < 0 || image == null)
+         {
+            pe.Graphics.DrawLine(Pens.Black, pe.Bounds.X + 1, pe.Bounds.Y + 1,
+               pe.Bounds.Right - 1, pe.Bounds.Bottom - 1);
+            pe.Graphics.DrawLine(Pens.Black, pe.Bounds.Right - 1, pe.Bounds.Y + 1,
+               pe.Bounds.X + 1, pe.Bounds.Bottom - 1);
+         }
          else
-            return false;
+         {
+            pe.Graphics.DrawImage(image, pe.Bounds);
+         }
       }
-
    }
-
 }

@@ -36,7 +36,7 @@ The full migration notes (findings, decisions, validation, known limitations) ar
 This is a **breaking change** for existing projects:
 
 1. Replace the `Guifreaks.Navisuite` reference with the `AFract.Navisuite` package.
-2. Replace `Guifreaks.Navisuite` with `AFract.Navisuite` and `Guifreaks.Common` with `AFract.Common` in your sources, including `*.Designer.cs` and `.resx` files.
+2. Replace `Guifreaks.Navisuite` with `AFract.Navisuite` and `Guifreaks.Common` with `AFract.Navisuite.Common` in your sources, including `*.Designer.cs` and `.resx` files.
 
 ## Getting started
 

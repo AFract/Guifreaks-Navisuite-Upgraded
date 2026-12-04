@@ -29,59 +29,26 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 #endregion
 
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Diagnostics;
-using System.Text;
-using System.Windows.Forms;
-
-namespace AFract.Common
+namespace AFract.Navisuite.Common
 {
    /// <summary>
-   /// Represents a control with customizable drawing and layout styles
+   /// Indicates what input has been given to the control
    /// </summary>
-   [ToolboxItem(false)]
-   public partial class NaviControl : ContainerControl
+   public enum InputState
    {
-      // fields
-      bool useAnimations;
-
-      #region Constructors
+      /// <summary>
+      /// Indicates that no input has been given
+      /// </summary>
+      Normal,
 
       /// <summary>
-      /// Initializes a new instance of the NaviControl
+      /// Indicates that the user is currently clicking on the control
       /// </summary>
-      public NaviControl()
-      {
-         InitializeComponent();
-      }
+      Clicked,
 
       /// <summary>
-      /// Initializes a new instance of the NaviControl
+      /// Indicates that the user is currently hovering the control with the mouse
       /// </summary>
-      /// <param name="container">The parent container</param>
-      public NaviControl(IContainer container)
-      {
-         container.Add(this);
-         InitializeComponent();
-      }
-
-      #endregion
-
-      #region Properties
-
-      /// <summary>
-      /// Defines whether animations should be used
-      /// </summary>
-      [DefaultValue(false)]
-      public bool UseAnimations
-      {
-         get { return useAnimations; }
-         set { useAnimations = value; }
-      }
-
-      #endregion
-
+      Hovered
    }
 }

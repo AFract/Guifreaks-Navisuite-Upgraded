@@ -38,7 +38,7 @@ using Microsoft.DotNet.DesignTools.Designers;
 using AFract.Navisuite;
 using Microsoft.DotNet.DesignTools.Designers.Behaviors;
 
-namespace AFract.Design
+namespace AFract.Navisuite.Design
 {
    public class NaviGroupDesigner : ParentControlDesigner
    {

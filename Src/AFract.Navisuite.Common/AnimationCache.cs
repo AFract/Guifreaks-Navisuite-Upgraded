@@ -37,7 +37,7 @@ using System.Windows.Forms;
 using System.Drawing.Imaging;
 using System.Drawing.Drawing2D;
 
-namespace AFract.Common
+namespace AFract.Navisuite.Common
 {
    public class AnimationCache
    {

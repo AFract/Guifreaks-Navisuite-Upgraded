@@ -35,7 +35,7 @@ using System.Text;
 using System.Windows.Forms;
 using System.Drawing;
 
-namespace AFract.Common
+namespace AFract.Navisuite.Common
 {
    /// <summary>
    /// A Message Loop filter which detect mouse events whilst the popup form is shown

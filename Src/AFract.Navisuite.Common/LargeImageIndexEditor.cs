@@ -32,65 +32,58 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Drawing.Design;
+using System.Collections;
+using System.Windows.Forms;
 using System.Drawing;
+using System.ComponentModel;
 
-namespace AFract.Common
+namespace AFract.Navisuite.Common
 {
-   public class AnimationEventArgs : EventArgs
+   public class LargeImageIndexEditor : UITypeEditor
    {
-      #region Fields
+      object instance;
 
-      Dictionary<string, int> animatables;
-      Graphics graphics;
-
-      #endregion
-
-      #region Constructor
-
-      /// <summary>
-      /// Initializes a new instance of the AnimationEventArgs class
-      /// </summary>
-      public AnimationEventArgs()
+      public override bool GetPaintValueSupported(
+         ITypeDescriptorContext context)
       {
+         instance = context.Instance;
+         return true;
       }
 
-      /// <summary>
-      /// Initializes a new instance of the AnimationEventArgs class
-      /// </summary>
-      /// <param name="graphics"></param>
-      public AnimationEventArgs(Graphics graphics)
-         : this()
+      public override void PaintValue(PaintValueEventArgs pe)
       {
-         this.graphics = graphics;
+         Image image = null;
+         int imageIndex = 0;
+
+         if (!int.TryParse(pe.Value.ToString(), out imageIndex))
+            return;
+
+         ImageList imageList = null;
+
+         PropertyDescriptorCollection PropertyCollection
+                           = TypeDescriptor.GetProperties(instance);
+
+         PropertyDescriptor property;
+         if ((property = PropertyCollection.Find("LargeImages", false)) != null)
+            imageList = (ImageList)property.GetValue(instance);
+
+         if ((imageList != null) && (imageList.Images.Count > imageIndex) && (imageIndex >= 0)) 
+         {
+            image = imageList.Images[imageIndex];
+         }
+
+         if (imageIndex < 0 || image == null)
+         {
+            pe.Graphics.DrawLine(Pens.Black, pe.Bounds.X + 1, pe.Bounds.Y + 1,
+               pe.Bounds.Right - 1, pe.Bounds.Bottom - 1);
+            pe.Graphics.DrawLine(Pens.Black, pe.Bounds.Right - 1, pe.Bounds.Y + 1,
+               pe.Bounds.X + 1, pe.Bounds.Bottom - 1);
+         }
+         else
+         {
+            pe.Graphics.DrawImage(image, pe.Bounds);
+         }
       }
-      
-      /// <summary>
-      /// Initializes a new instance of the AnimationEventArgs class
-      /// </summary>
-      /// <param name="graphics"></param>
-      public AnimationEventArgs(Graphics graphics, Dictionary<string, int> animatables)
-         : this(graphics)
-      {
-         this.animatables = animatables;
-      }
-
-      #endregion
-
-      #region Properties
-
-      public Dictionary<string, int> Animatables
-      {
-         get { return animatables; }
-      }
-
-      public Graphics Graphics
-      {
-         get { return graphics; }
-      }
-
-      #endregion
-
    }
-
-   public delegate void AnimationEventHandler(object sender, AnimationEventArgs e);
 }

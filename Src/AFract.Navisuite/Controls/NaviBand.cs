@@ -33,7 +33,7 @@ using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
-using AFract.Common;
+using AFract.Navisuite.Common;
 
 namespace AFract.Navisuite
 {
@@ -46,7 +46,7 @@ namespace AFract.Navisuite
    /// The size of this control is controlled by the layout engine. 
    /// </remarks>
    [
-	Designer("AFract.Design.NaviBandDesigner, AFract.Design, Version=3.0.0.0, Culture=neutral, PublicKeyToken=6ab372b87c86c73c"),
+	Designer("AFract.Navisuite.Design.NaviBandDesigner, AFract.Navisuite.Design, Version=3.0.0.0, Culture=neutral, PublicKeyToken=6ab372b87c86c73c"),
    ToolboxItem(false)
    ]
    public partial class NaviBand : NaviControl
@@ -156,7 +156,7 @@ namespace AFract.Navisuite
       [
       Category("Appearance"),
       Description("The image displayed when the button is not displayed as a small button"),
-      Editor(typeof(AFract.Common.LargeImageIndexEditor), typeof(System.Drawing.Design.UITypeEditor)),
+      Editor(typeof(AFract.Navisuite.Common.LargeImageIndexEditor), typeof(System.Drawing.Design.UITypeEditor)),
       TypeConverter(typeof(LargeImageIndexConverter)),
       ]
       [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -177,7 +177,7 @@ namespace AFract.Navisuite
       [
       Category("Appearance"),
       Description("The image displayed when the button is displayed as a small button"),
-      Editor(typeof(AFract.Common.SmallImageIndexEditor), typeof(System.Drawing.Design.UITypeEditor)),
+      Editor(typeof(AFract.Navisuite.Common.SmallImageIndexEditor), typeof(System.Drawing.Design.UITypeEditor)),
       TypeConverter(typeof(SmallImageIndexConverter)),
       ]
       [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]

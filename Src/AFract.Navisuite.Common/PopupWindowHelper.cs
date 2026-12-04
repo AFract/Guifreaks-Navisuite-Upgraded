@@ -34,7 +34,7 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace AFract.Common
+namespace AFract.Navisuite.Common
 {
    /// <summary>
    /// A class to assist in creating popup windows like Combo Box drop-downs and Menus.

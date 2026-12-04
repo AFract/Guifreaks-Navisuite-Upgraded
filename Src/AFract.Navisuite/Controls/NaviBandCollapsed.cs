@@ -33,7 +33,7 @@ using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
-using AFract.Common;
+using AFract.Navisuite.Common;
 
 namespace AFract.Navisuite
 {
@@ -46,7 +46,7 @@ namespace AFract.Navisuite
    /// to collapsed mode. 
    /// </remarks>
    [
-	Designer("AFract.Design.NaviBandDesigner, AFract.Design, Version=3.0.0.0, Culture=neutral, PublicKeyToken=6ab372b87c86c73c"),
+	Designer("AFract.Navisuite.Design.NaviBandDesigner, AFract.Navisuite.Design, Version=3.0.0.0, Culture=neutral, PublicKeyToken=6ab372b87c86c73c"),
 	ToolboxItem(false)
    ]
    public partial class NaviBandCollapsed : NaviControl

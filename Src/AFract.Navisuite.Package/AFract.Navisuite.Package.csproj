@@ -28,9 +28,9 @@
 
   <ItemGroup>
     <!-- Garantit l'ordre de build ; les sorties sont ajoutées au package ci-dessous. -->
-    <ProjectReference Include="..\AFract.Common\AFract.Common.csproj" PrivateAssets="all" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\AFract.Navisuite.Common\AFract.Navisuite.Common.csproj" PrivateAssets="all" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\AFract.Navisuite\AFract.Navisuite.csproj" PrivateAssets="all" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\AFract.Design\AFract.Design.csproj" PrivateAssets="all" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\AFract.Navisuite.Design\AFract.Navisuite.Design.csproj" PrivateAssets="all" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -48,12 +48,12 @@
     <None Include="..\AFract.Navisuite\License.txt" Pack="true" PackagePath="licenses\BSD-3-Clause\License.txt" Visible="false" />
 
     <!-- Runtime : référencé par les projets consommateurs. -->
-    <None Include="$([System.String]::Format('$(_PkgOut)', 'AFract.Common'))AFract.Common.dll" Pack="true" PackagePath="lib\$(_PkgLibTfm)\" Visible="false" />
+    <None Include="$([System.String]::Format('$(_PkgOut)', 'AFract.Navisuite.Common'))AFract.Navisuite.Common.dll" Pack="true" PackagePath="lib\$(_PkgLibTfm)\" Visible="false" />
     <None Include="$([System.String]::Format('$(_PkgOut)', 'AFract.Navisuite'))AFract.Navisuite.dll" Pack="true" PackagePath="lib\$(_PkgLibTfm)\" Visible="false" />
 
     <!-- Designers : partie « serveur » chargée par le designer WinForms hors processus de Visual Studio.
          Structure à valider dans Visual Studio (voir docs/Migration-Net10.md, D5). -->
-    <None Include="$([System.String]::Format('$(_PkgOut)', 'AFract.Design'))AFract.Design.dll" Pack="true" PackagePath="lib\$(_PkgLibTfm)\Design\WinForms\Server\AFract.Design.dll" Visible="false" />
+    <None Include="$([System.String]::Format('$(_PkgOut)', 'AFract.Navisuite.Design'))AFract.Navisuite.Design.dll" Pack="true" PackagePath="lib\$(_PkgLibTfm)\Design\WinForms\Server\AFract.Navisuite.Design.dll" Visible="false" />
   </ItemGroup>
 
   <!-- Ressources satellites (ar, nl-NL). Le joker est résolu ici, après le build des projets référencés : déclaré au niveau

@@ -34,7 +34,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Drawing.Drawing2D;
 using System.Drawing;
-using AFract.Common;
+using AFract.Navisuite.Common;
 using System.Windows.Forms;
 using System.Drawing.Imaging;
 

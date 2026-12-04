@@ -35,7 +35,7 @@ using System.Text;
 using System.Drawing;
 using System.Collections;
 using System.Windows.Forms;
-using AFract.Common;
+using AFract.Navisuite.Common;
 using System.Resources;
 using System.Reflection;
 

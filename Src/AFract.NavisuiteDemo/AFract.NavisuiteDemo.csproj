@@ -12,12 +12,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\AFract.Common\AFract.Common.csproj" />
+    <ProjectReference Include="..\AFract.Navisuite.Common\AFract.Navisuite.Common.csproj" />
     <ProjectReference Include="..\AFract.Navisuite\AFract.Navisuite.csproj" />
     <!-- Designers des contrôles : les attributs [Designer("…")] ne les désignent que par une chaîne, rien ne copie
-         AFract.Design.dll en sortie. Sans cette référence, le designer de Visual Studio ne les trouve pas (FileNotFoundException).
+         AFract.Navisuite.Design.dll en sortie. Sans cette référence, le designer de Visual Studio ne les trouve pas (FileNotFoundException).
          Un projet consommateur du package NuGet n'en a pas besoin : le package fournit Design/WinForms/Server. -->
-    <ProjectReference Include="..\AFract.Design\AFract.Design.csproj" />
+    <ProjectReference Include="..\AFract.Navisuite.Design\AFract.Navisuite.Design.csproj" />
   </ItemGroup>
 
   <ItemGroup>

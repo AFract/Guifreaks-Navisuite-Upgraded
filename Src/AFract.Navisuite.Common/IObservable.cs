@@ -29,19 +29,31 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 #endregion
 
-namespace AFract.Common
+using System.Collections.Generic;
+
+namespace AFract.Navisuite.Common
 {
    /// <summary>
-   /// Represents an object which can observe other <see cref="IObservable"/> objects
+   /// Represents an object which can be observed by <see cref="IObserver"/> objects. 
    /// </summary>
-   public interface IObserver
+   /// <remarks>
+   /// The IObservable object is responsible for notifying the objects that observes 
+   /// the object by calling the Notify method 
+   /// </remarks>
+   public interface IObservable
    {
       /// <summary>
-      /// Handles the notification the <see cref="IObservable"/> sent. 
+      /// Contains the observers currently observing this object
+      /// </summary>
+      List<IObserver> Observers { get; }
+
+
+      /// <summary>
+      /// Notifies the observer in the available in the list <see cref="Observers"/>
       /// </summary>
       /// <param name="obj">The observable object</param>
       /// <param name="id">An identification which caused this notification</param>
-      /// <param name="arguments">Additional info</param>
-      void Notify(IObservable obj, string id, object arguments);
+      /// <param name="arguments">Additional arguments</param>
+      void NotifyObservers(IObservable obj, string id, object arguments);
    }
 }

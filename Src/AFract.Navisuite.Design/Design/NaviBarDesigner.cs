@@ -38,7 +38,7 @@ using System;
 using AFract.Navisuite;
 using Microsoft.DotNet.DesignTools.Designers.Behaviors;
 
-namespace AFract.Design
+namespace AFract.Navisuite.Design
 {
    [ToolboxItemFilterAttribute("System.Windows.Forms", ToolboxItemFilterType.Custom)]
    public class NaviBarDesigner : ParentControlDesigner

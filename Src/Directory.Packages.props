@@ -7,7 +7,7 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Classes de base des designers pour le designer WinForms hors processus de Visual Studio (AFract.Design). -->
+    <!-- Classes de base des designers pour le designer WinForms hors processus de Visual Studio (AFract.Navisuite.Design). -->
     <PackageVersion Include="Microsoft.WinForms.Designer.SDK" Version="1.6.0" />
   </ItemGroup>
 </Project>

@@ -29,26 +29,19 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 #endregion
 
-namespace AFract.Common
+namespace AFract.Navisuite.Common
 {
    /// <summary>
-   /// Indicates in what state the control currently is. 
+   /// Represents an object which can observe other <see cref="IObservable"/> objects
    /// </summary>
-   public enum ControlState
+   public interface IObserver
    {
       /// <summary>
-      /// Indicates that the control is in it's normal state
+      /// Handles the notification the <see cref="IObservable"/> sent. 
       /// </summary>
-      Normal,
-
-      /// <summary>
-      /// Indicates the the control is the active control
-      /// </summary>
-      Active,
-
-      /// <summary>
-      /// Indicates the the control is the focused control
-      /// </summary>
-      Focused
+      /// <param name="obj">The observable object</param>
+      /// <param name="id">An identification which caused this notification</param>
+      /// <param name="arguments">Additional info</param>
+      void Notify(IObservable obj, string id, object arguments);
    }
 }

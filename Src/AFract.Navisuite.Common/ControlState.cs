@@ -29,55 +29,26 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 #endregion
 
-using System;
-
-namespace AFract.Common
+namespace AFract.Navisuite.Common
 {
    /// <summary>
-   /// This class contains additional info about an add or remove operation
-   /// For more information see <see cref="ChildControlCollection"/>
+   /// Indicates in what state the control currently is. 
    /// </summary>
-   public class ExtCollectionEventArgs : EventArgs
+   public enum ControlState
    {
-      #region Fields
-
-      private Object m_item;
-
-      #endregion
-
-      #region Constructor
+      /// <summary>
+      /// Indicates that the control is in it's normal state
+      /// </summary>
+      Normal,
 
       /// <summary>
-      /// Initializes a new instance of the CollectionEventArgs class
+      /// Indicates the the control is the active control
       /// </summary>
-      public ExtCollectionEventArgs()
-      {
-      }
+      Active,
 
       /// <summary>
-      /// Initializes a new instance of the CollectionEventArgs class
+      /// Indicates the the control is the focused control
       /// </summary>
-      /// <param name="item">Item which changed the collection</param>
-      public ExtCollectionEventArgs(object item)
-      {
-         m_item = item;
-      }
-
-      #endregion
-
-      #region Properties
-
-      /// <summary>
-      /// Gets the item which changed the collection
-      /// </summary>
-      public Object Item
-      {
-         get { return m_item; }
-         set { m_item = value; }
-      }
-
-      #endregion
+      Focused
    }
-
-   public delegate void CollectionEventHandler(object sender, ExtCollectionEventArgs e);
 }

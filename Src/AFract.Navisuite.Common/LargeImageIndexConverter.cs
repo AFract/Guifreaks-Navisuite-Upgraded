@@ -37,7 +37,7 @@ using System.Globalization;
 using System.ComponentModel;
 using System.Collections;
 
-namespace AFract.Common
+namespace AFract.Navisuite.Common
 {
    public class LargeImageIndexConverter : ImageIndexConverter
    {

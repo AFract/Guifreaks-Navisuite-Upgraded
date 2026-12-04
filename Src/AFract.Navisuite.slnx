@@ -3,8 +3,8 @@
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
   </Folder>
-  <Project Path="AFract.Common/AFract.Common.csproj" />
-  <Project Path="AFract.Design/AFract.Design.csproj" />
+  <Project Path="AFract.Navisuite.Common/AFract.Navisuite.Common.csproj" />
+  <Project Path="AFract.Navisuite.Design/AFract.Navisuite.Design.csproj" />
   <Project Path="AFract.Navisuite.Package/AFract.Navisuite.Package.csproj" />
   <Project Path="AFract.Navisuite/AFract.Navisuite.csproj" />
   <Project Path="AFract.NavisuiteDemo/AFract.NavisuiteDemo.csproj" />

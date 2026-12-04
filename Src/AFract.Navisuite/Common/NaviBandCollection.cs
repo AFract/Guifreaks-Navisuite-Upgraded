@@ -30,7 +30,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endregion
 
 using System;
-using AFract.Common;
+using AFract.Navisuite.Common;
 using System.Collections;
 
 namespace AFract.Navisuite

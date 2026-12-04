@@ -31,7 +31,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using System.Collections;
 
-namespace AFract.Common
+namespace AFract.Navisuite.Common
 {
    /// <summary>
    /// The basic collection class with events which notifies when new items have been added or removed
