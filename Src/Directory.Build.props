@@ -1,0 +1,51 @@
+<Project>
+  <!-- Paramètres communs à tous les projets de la solution AFract.Navisuite (.NET 10). -->
+
+  <!--
+    Dérivé de « Guifreaks Navisuite » (Jacob Mesu, https://github.com/jacobmesu/Guifreaks-Navisuite).
+    Copyright d'origine : « Guifreaks - Jacob Mesu » 2009-2011 (BSD 3 clauses, en-têtes et License.txt)
+    et « 2017 Jacob Mesu » (MIT, LICENSE). Ces fichiers et en-têtes ne doivent pas être modifiés.
+    Préfixe AFract : clause 3 de la BSD (pas d'usage du nom « Guifreaks » pour un dérivé).
+    Détails et ambiguïté MIT / BSD : docs/Migration-Net10.md (D12, §6.2).
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Permet de compiler (pas d'exécuter) depuis Linux/macOS, par ex. en CI. Sans effet sous Windows. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+
+    <!-- Remplacent les AssemblyInfo.cs. Si AssemblyVersion change : mettre à jour les [Designer("…")]. -->
+    <AssemblyVersion>3.0.0.0</AssemblyVersion>
+    <FileVersion>3.0.0.0</FileVersion>
+    <Version>3.0.0</Version>
+    <Company>AFract</Company>
+    <Authors>Jacob Mesu (Guifreaks); AFract</Authors>
+    <Copyright>Copyright © Guifreaks - Jacob Mesu 2009-2011 (Guifreaks bv). Copyright © 2017 Jacob Mesu. Modifications Copyright © 2026 AFract.</Copyright>
+
+    <!-- Clé unique du fork. Si elle change : mettre à jour le PublicKeyToken des [Designer("…")]. -->
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)Key.snk</AssemblyOriginatorKeyFile>
+    <Deterministic>true</Deterministic>
+
+    <!-- Assemblies satellites (ar, nl-NL) produites par Roslyn, comme avec dotnet build, aussi sous le MSBuild de Visual Studio :
+         celui-ci utiliserait sinon al.exe (outil .NET Framework), qui échoue à signer avec Key.snk (AL1078, « Accès refusé »). -->
+    <GenerateSatelliteAssembliesForCore>true</GenerateSatelliteAssembliesForCore>
+
+    <!-- Chemins de sortie raccourcis : bin\<Configuration>\ sans sous-dossier net10.0-windows ni win-x64 (une seule cible par projet).
+         Le projet de packaging en tient compte (_PkgOut). -->
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Ancien [assembly: ComVisible(false)] (les Guid COM, inutilisés, ne sont pas repris). -->
+    <AssemblyAttribute Include="System.Runtime.InteropServices.ComVisibleAttribute">
+      <_Parameter1>false</_Parameter1>
+      <_Parameter1_IsLiteral>true</_Parameter1_IsLiteral>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

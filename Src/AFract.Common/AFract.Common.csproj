@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>AFract.Common</RootNamespace>
+    <AssemblyName>AFract.Common</AssemblyName>
+  </PropertyGroup>
+
+</Project>

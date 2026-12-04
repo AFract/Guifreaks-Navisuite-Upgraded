@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Projet de packaging uniquement : produit le .nupkg AFract.Navisuite.
+       Il ne contient pas de code ; il assemble les DLL des autres projets
+       selon la structure attendue par le designer WinForms hors processus. -->
+
+  <PropertyGroup>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SignAssembly>false</SignAssembly>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <IsPackable>true</IsPackable>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+
+    <PackageId>AFract.Navisuite</PackageId>
+    <Title>AFract Navisuite</Title>
+    <Description>Outlook style navigation pane control for Windows Forms (.NET 10, Windows x64), with Visual Studio designer support. Derived from Guifreaks Navisuite by Jacob Mesu.</Description>
+    <PackageTags>winforms;navigation;outlook;navibar</PackageTags>
+    <!-- Le projet d'origine porte deux licences : MIT (fichier LICENSE, 2017) et BSD 3 clauses
+         (en-têtes des sources, License.txt). Les deux s'appliquent ; leurs textes, non modifiés,
+         sont inclus dans le dossier licenses/ du package (D12). -->
+    <PackageLicenseExpression>MIT AND BSD-3-Clause</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/AFract/Guifreaks-Navisuite-Upgraded</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+
+    <GeneratePackageOnBuild Condition="'$(Configuration)' == 'Release'">true</GeneratePackageOnBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Garantit l'ordre de build ; les sorties sont ajoutées au package ci-dessous. -->
+    <ProjectReference Include="..\AFract.Common\AFract.Common.csproj" PrivateAssets="all" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\AFract.Navisuite\AFract.Navisuite.csproj" PrivateAssets="all" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\AFract.Design\AFract.Design.csproj" PrivateAssets="all" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- Dossier lib/ du package : NuGet exige la version de plateforme (windows7.0 = valeur par défaut de net10.0-windows). -->
+    <_PkgLibTfm>net10.0-windows7.0</_PkgLibTfm>
+    <!-- Dossier de sortie des projets empaquetés ; suit AppendTargetFrameworkToOutputPath (Directory.Build.props). -->
+    <_PkgOut>$(MSBuildThisFileDirectory)..\{0}\bin\$(Configuration)\</_PkgOut>
+    <_PkgOut Condition="'$(AppendTargetFrameworkToOutputPath)' != 'false'">$(_PkgOut)$(TargetFramework)\</_PkgOut>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+
+    <!-- Textes de licence d'origine (contenu inchangé). -->
+    <None Include="..\AFract.Navisuite\License.txt" Pack="true" PackagePath="licenses\BSD-3-Clause\License.txt" Visible="false" />
+
+    <!-- Runtime : référencé par les projets consommateurs. -->
+    <None Include="$([System.String]::Format('$(_PkgOut)', 'AFract.Common'))AFract.Common.dll" Pack="true" PackagePath="lib\$(_PkgLibTfm)\" Visible="false" />
+    <None Include="$([System.String]::Format('$(_PkgOut)', 'AFract.Navisuite'))AFract.Navisuite.dll" Pack="true" PackagePath="lib\$(_PkgLibTfm)\" Visible="false" />
+
+    <!-- Designers : partie « serveur » chargée par le designer WinForms hors processus de Visual Studio.
+         Structure à valider dans Visual Studio (voir docs/Migration-Net10.md, D5). -->
+    <None Include="$([System.String]::Format('$(_PkgOut)', 'AFract.Design'))AFract.Design.dll" Pack="true" PackagePath="lib\$(_PkgLibTfm)\Design\WinForms\Server\AFract.Design.dll" Visible="false" />
+  </ItemGroup>
+
+  <!-- Ressources satellites (ar, nl-NL). Le joker est résolu ici, après le build des projets référencés : déclaré au niveau
+       du projet, il serait évalué au chargement, avant le build, et ne trouverait rien sur un dépôt propre. -->
+  <Target Name="IncludeSatelliteAssemblies" BeforeTargets="_GetPackageFiles">
+    <ItemGroup>
+      <None Include="$([System.String]::Format('$(_PkgOut)', 'AFract.Navisuite'))*\AFract.Navisuite.resources.dll" Pack="true" PackagePath="lib\$(_PkgLibTfm)\" Visible="false" />
+    </ItemGroup>
+  </Target>
+
+  <!-- LICENSE (MIT) n'a pas d'extension : NuGet le traiterait comme un dossier cible.
+       On le copie tel quel en LICENSE.txt dans obj/ avant le packaging. -->
+  <Target Name="IncludeMitLicense" BeforeTargets="_GetPackageFiles">
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)..\..\LICENSE" DestinationFiles="$(IntermediateOutputPath)LICENSE.txt" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <None Include="$(IntermediateOutputPath)LICENSE.txt" Pack="true" PackagePath="licenses\MIT\LICENSE.txt" Visible="false" />
+    </ItemGroup>
+  </Target>
+
+</Project>
