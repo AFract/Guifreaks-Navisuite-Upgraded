@@ -30,6 +30,15 @@
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)Key.snk</AssemblyOriginatorKeyFile>
     <Deterministic>true</Deterministic>
+
+    <!-- Assemblies satellites (ar, nl-NL) produites par Roslyn, comme avec dotnet build, aussi sous le MSBuild de Visual Studio :
+         celui-ci utiliserait sinon al.exe (outil .NET Framework), qui échoue à signer avec Key.snk (AL1078, « Accès refusé »). -->
+    <GenerateSatelliteAssembliesForCore>true</GenerateSatelliteAssembliesForCore>
+
+    <!-- Chemins de sortie raccourcis : bin\<Configuration>\ sans sous-dossier net10.0-windows ni win-x64 (une seule cible par projet).
+         Le projet de packaging en tient compte (_PkgOut). -->
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
 
   <ItemGroup>

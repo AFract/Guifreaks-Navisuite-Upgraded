@@ -32,7 +32,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using System;
 using System.Collections.Generic;
 using System.Text;
-using System.Windows.Forms.Design;
+using Microsoft.DotNet.DesignTools.Designers;
 using AFract.Navisuite;
 
 namespace AFract.Design

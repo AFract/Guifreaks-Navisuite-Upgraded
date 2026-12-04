@@ -24,6 +24,8 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/AFract/Guifreaks-Navisuite-Upgraded</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
+
+    <GeneratePackageOnBuild Condition="'$(Configuration)' == 'Release'">true</GeneratePackageOnBuild>
   </PropertyGroup>
 
   <ItemGroup>
@@ -36,7 +38,9 @@
   <PropertyGroup>
     <!-- Dossier lib/ du package : NuGet exige la version de plateforme (windows7.0 = valeur par défaut de net10.0-windows). -->
     <_PkgLibTfm>net10.0-windows7.0</_PkgLibTfm>
-    <_PkgOut>$(MSBuildThisFileDirectory)..\{0}\bin\$(Configuration)\$(TargetFramework)\</_PkgOut>
+    <!-- Dossier de sortie des projets empaquetés ; suit AppendTargetFrameworkToOutputPath (Directory.Build.props). -->
+    <_PkgOut>$(MSBuildThisFileDirectory)..\{0}\bin\$(Configuration)\</_PkgOut>
+    <_PkgOut Condition="'$(AppendTargetFrameworkToOutputPath)' != 'false'">$(_PkgOut)$(TargetFramework)\</_PkgOut>
   </PropertyGroup>
 
   <ItemGroup>
@@ -48,13 +52,19 @@
     <!-- Runtime : référencé par les projets consommateurs. -->
     <None Include="$([System.String]::Format('$(_PkgOut)', 'AFract.Common'))AFract.Common.dll" Pack="true" PackagePath="lib\$(_PkgLibTfm)\" Visible="false" />
     <None Include="$([System.String]::Format('$(_PkgOut)', 'AFract.Navisuite'))AFract.Navisuite.dll" Pack="true" PackagePath="lib\$(_PkgLibTfm)\" Visible="false" />
-    <!-- Ressources satellites (ar, nl-NL). -->
-    <None Include="$([System.String]::Format('$(_PkgOut)', 'AFract.Navisuite'))*\AFract.Navisuite.resources.dll" Pack="true" PackagePath="lib\$(_PkgLibTfm)\" Visible="false" />
 
     <!-- Designers : partie « serveur » chargée par le designer WinForms hors processus de Visual Studio.
          Structure à valider dans Visual Studio (voir docs/Migration-Net10.md, D5). -->
     <None Include="$([System.String]::Format('$(_PkgOut)', 'AFract.Design'))AFract.Design.dll" Pack="true" PackagePath="lib\$(_PkgLibTfm)\Design\WinForms\Server\AFract.Design.dll" Visible="false" />
   </ItemGroup>
+
+  <!-- Ressources satellites (ar, nl-NL). Le joker est résolu ici, après le build des projets référencés : déclaré au niveau
+       du projet, il serait évalué au chargement, avant le build, et ne trouverait rien sur un dépôt propre. -->
+  <Target Name="IncludeSatelliteAssemblies" BeforeTargets="_GetPackageFiles">
+    <ItemGroup>
+      <None Include="$([System.String]::Format('$(_PkgOut)', 'AFract.Navisuite'))*\AFract.Navisuite.resources.dll" Pack="true" PackagePath="lib\$(_PkgLibTfm)\" Visible="false" />
+    </ItemGroup>
+  </Target>
 
   <!-- LICENSE (MIT) n'a pas d'extension : NuGet le traiterait comme un dossier cible.
        On le copie tel quel en LICENSE.txt dans obj/ avant le packaging. -->

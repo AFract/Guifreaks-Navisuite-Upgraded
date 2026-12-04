@@ -29,12 +29,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 #endregion
 
+using System;
 using System.ComponentModel;
 using System.ComponentModel.Design;
 using System.Drawing;
 using System.Windows.Forms;
-using System.Windows.Forms.Design;
+using Microsoft.DotNet.DesignTools.Designers;
 using AFract.Navisuite;
+using Microsoft.DotNet.DesignTools.Designers.Behaviors;
 
 namespace AFract.Design
 {
@@ -70,16 +72,9 @@ namespace AFract.Design
 
       #region Methods
 
-      private void CheckHeaderClick(Point location)
+      private void ToggleExpanded()
       {
-			if (m_designingControl != null)
-			{
-				if (m_designingControl.HeaderRegion.IsVisible(location))
-				{
-					if (selectionService.PrimarySelection == m_designingControl)
-						SetControlProperty("Expanded", !m_designingControl.Expanded);
-				}
-			}
+         SetControlProperty("Expanded", !m_designingControl.Expanded);
       }
 
       private void InitializeServices()
@@ -121,20 +116,19 @@ namespace AFract.Design
 
       #region Overrides
 
-      protected override void WndProc(ref Message m)
+      /// <summary>
+      /// Header glyph of the selected group: a click toggles Expanded. A first click on an unselected group only selects it.
+      /// </summary>
+      public override GlyphCollection GetGlyphs(GlyphSelectionType selectionType)
       {
-         if (m.HWnd == Control.Handle)
+         GlyphCollection glyphs = base.GetGlyphs(selectionType);
+         if ((selectionType == GlyphSelectionType.SelectedPrimary) && (m_designingControl != null) && (BehaviorService != null))
          {
-            switch (m.Msg)
-            {
-               case 0x202: //WM_LBUTTONUP
-                  CheckHeaderClick(new Point(AFract.Common.NativeMethods.LoWord(m.LParam), AFract.Common.NativeMethods.HiWord(m.LParam)));
-                  break;
-               default:
-                  break;
-            }
+            Rectangle bounds = BehaviorService.ControlRectInAdornerWindow(m_designingControl);
+            bounds.Height = Math.Min(bounds.Height, m_designingControl.HeaderHeight);
+            glyphs.Insert(0, new ClickGlyph(bounds, ToggleExpanded));
          }
-         base.WndProc(ref m);
+         return glyphs;
       }
 
       public override void Initialize(System.ComponentModel.IComponent component)

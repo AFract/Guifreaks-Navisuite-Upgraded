@@ -30,14 +30,13 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endregion
 
 using System.ComponentModel;
-using System.Windows.Forms.Design;
+using Microsoft.DotNet.DesignTools.Designers;
 using System.ComponentModel.Design;
 using System.Windows.Forms;
 using System.Drawing;
 using System;
-using AFract.Common;
-using System.Collections;
 using AFract.Navisuite;
+using Microsoft.DotNet.DesignTools.Designers.Behaviors;
 
 namespace AFract.Design
 {
@@ -112,28 +111,15 @@ namespace AFract.Design
          host = (IDesignerHost)GetService(typeof(IDesignerHost));
       }
 
-      private bool HandleClickEvent(int x, int y)
+      /// <summary>
+      /// Selects the band; <see cref="selectionService_SelectionChanged"/> then activates it.
+      /// </summary>
+      private void SelectBand(NaviBand band)
       {
-         if (designingControl != null)
+         if (selectionService != null)
          {
-            foreach (NaviBand band in designingControl.Bands)
-            {
-               if ((band.Button != null)
-               && (band.Button.Bounds.Contains(x, y)))
-               {
-                  ArrayList list = new ArrayList();
-                  list.Add(band);
-                  if (selectionService != null)
-                  {
-							designingControl.SetActiveBand(
-								selectionService.PrimarySelection as NaviBand);
-                     selectionService.SetSelectedComponents(list);
-                     return true;
-                  }
-               }
-            }
+            selectionService.SetSelectedComponents(new object[] { band });
          }
-         return false;
       }
 
       #endregion
@@ -173,21 +159,25 @@ namespace AFract.Design
          }
       }
 
-      protected override void WndProc(ref Message m)
+      /// <summary>
+      /// One glyph per visible band button: a click on it selects and activates the band.
+      /// </summary>
+      public override GlyphCollection GetGlyphs(GlyphSelectionType selectionType)
       {
-         switch (m.Msg)
+         GlyphCollection glyphs = base.GetGlyphs(selectionType);
+         if ((designingControl != null) && (BehaviorService != null))
          {
-            case NativeMethods.WM_LBUTTONUP:
-               if (!HandleClickEvent(NativeMethods.LoWord(m.LParam),
-                  NativeMethods.HiWord(m.LParam)))
+            foreach (NaviBand band in designingControl.Bands)
+            {
+               if ((band.Button != null) && band.Button.Visible && (band.Button.Width > 0) && (band.Button.Height > 0))
                {
-                  base.WndProc(ref m);
+                  NaviBand clickedBand = band;
+                  Rectangle bounds = BehaviorService.ControlRectInAdornerWindow(band.Button);
+                  glyphs.Insert(0, new ClickGlyph(bounds, () => SelectBand(clickedBand)));
                }
-               break;
-            default:
-               base.WndProc(ref m);
-               break;
+            }
          }
+         return glyphs;
       }
 
       #endregion
@@ -206,10 +196,20 @@ namespace AFract.Design
 
       void AddBandVerbClicked(object sender, EventArgs e)
       {
-         NaviBand band = host.CreateComponent(typeof(NaviBand)) as NaviBand;
-         if (band != null)
+         // Transaction and change notifications on Controls: the designer serializes the new band and supports undo.
+         using (DesignerTransaction transaction = host.CreateTransaction("Add band"))
          {
-            designingControl.Controls.Add(band);
+            PropertyDescriptor controlsProperty = TypeDescriptor.GetProperties(designingControl)["Controls"];
+            RaiseComponentChanging(controlsProperty);
+            NaviBand band = host.CreateComponent(typeof(NaviBand)) as NaviBand;
+            if (band != null)
+            {
+               designingControl.Controls.Add(band);
+            }
+            RaiseComponentChanged(controlsProperty, null, null);
+            designingControl.PerformLayout();
+            designingControl.Invalidate();
+            transaction.Commit();
          }
       }
 

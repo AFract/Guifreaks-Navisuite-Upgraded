@@ -13,6 +13,11 @@ Requirements: .NET 10 SDK, Windows x64 (the libraries target `net10.0-windows`).
 
 ```
 dotnet build Src/AFract.Navisuite.slnx -c Release
+```
+
+A Release build also produces the NuGet package in `Src/AFract.Navisuite.Package/bin/Release/`. To write it to another folder:
+
+```
 dotnet pack Src/AFract.Navisuite.Package/AFract.Navisuite.Package.csproj -c Release -o artifacts
 ```
 

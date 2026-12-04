@@ -143,15 +143,16 @@ Ce sont des ordres de grandeur, établis à partir de la taille du code (~13 500
 | D3 | Le composant sera utilisé sur **Windows x64**. | Bibliothèques en `AnyCPU` exécutées en x64 ; démo en `x64` / `win-x64`. | §2.2.5 : la correction des P/Invoke devient **obligatoire**. |
 | D4 | Les projets consommateurs **ont besoin du designer Visual Studio**. | Le portage des designers vers le designer hors processus est **dans le périmètre**. | §2.2.4 : le lot « designers » n'est plus optionnel. Principal risque du projet. |
 | D5 | Le propriétaire peut générer un `.nupkg` et le publier, au moins de façon privée. L'agent n'a **pas accès** à ce flux depuis sa session. | Distribution par **package NuGet privé**. Il est nécessaire pour que Visual Studio trouve les designers. La publication et les tests dans un projet consommateur réel sont faits **par le propriétaire**. | §2.2.4 et §2.2.8 : la simple référence de DLL ne suffit probablement pas pour les designers. |
-| D6 | Remplacer le `.sln` par un **`.slnx`**. | Solution `Src/Guifreaks.Navisuite.slnx` (format XML de Visual Studio 2022 17.13+ / VS 2026 et du SDK .NET 9+). L'ancien `.sln` est supprimé. | Lot 1. |
+| D6 | Remplacer le `.sln` par un **`.slnx`**. | Solution `Src/AFract.Navisuite.slnx` (nommée `Guifreaks.Navisuite.slnx` jusqu'au lot 8 ; format XML de Visual Studio 2022 17.13+ / VS 2026 et du SDK .NET 9+). L'ancien `.sln` est supprimé. | Lot 1. |
 | D7 | Utiliser un **`Directory.Build.props`** et un **`Directory.Packages.props`**. | `Src/Directory.Build.props` regroupe les paramètres communs (cible `net10.0-windows`, WinForms, signature, métadonnées). `Src/Directory.Packages.props` active la gestion centralisée des versions NuGet (`ManagePackageVersionsCentrally`). | Lot 1. Aucun package externe à ce jour. |
-| D8 | Remplacer les **`AssemblyInfo.cs`** par leur équivalent moderne. | Les 4 `Properties/AssemblyInfo.cs` sont supprimés. Titre, société, copyright et versions sont générés par le SDK depuis les propriétés MSBuild. `ComVisible(false)` passe en `<AssemblyAttribute>`. Les `Guid` d'assembly ne sont pas repris : ils ne servent qu'à l'exposition COM, non utilisée. `AssemblyVersion` reste à **2.0.0.0**, valeur référencée par les attributs `[Designer("…")]`. | Lot 1. |
+| D8 | Remplacer les **`AssemblyInfo.cs`** par leur équivalent moderne. | Les 4 `Properties/AssemblyInfo.cs` sont supprimés. Titre, société, copyright et versions sont générés par le SDK depuis les propriétés MSBuild. `ComVisible(false)` passe en `<AssemblyAttribute>`. Les `Guid` d'assembly ne sont pas repris : ils ne servent qu'à l'exposition COM, non utilisée. `AssemblyVersion` est restée à 2.0.0.0 au lot 1, puis est passée à **3.0.0.0** au lot 8 (D10) ; elle est référencée par les attributs `[Designer("…")]`. | Lot 1. |
 | D9 | Question 1 (issue #1) : remplacer la simulation de touches `keybd_event` ? → **solution 2 retenue**. La démo doit illustrer ce cas, et le test doit être décrit dans l'issue. | `PopupWindowHelper.ShowPopup` place le focus avec `popup.SelectNextControl(null, true, true, true, true)` : le focus est déplacé **dans le popup uniquement**. Le P/Invoke `keybd_event` est supprimé. La démo ajoute un cas de test dans la bande « Colors (B2) ». | Lot 4 terminé. Test manuel ajouté au lot 5 (§4.3 bis). |
 | D10 | Prévoir un **incrément de version majeur**. | Version majeure suivante : **3.0.0**. À appliquer à `AssemblyVersion` (aujourd'hui figée à 2.0.0.0), `FileVersion` et au package NuGet (aujourd'hui `3.0.0-preview.1`). **Les attributs `[Designer("…, Version=2.0.0.0, …")]` doivent être mis à jour en même temps**, sinon Visual Studio ne trouve plus les designers. | ✅ Fait (lot 8). |
 | D11 | Envisager un **changement de préfixe** (`Guifreaks.*`). | **Préfixe retenu : `AFract`** (réponse à la question 2). `Guifreaks.*` devient `AFract.*` pour les dossiers, projets, assemblies, espaces de noms, la solution (`AFract.Navisuite.slnx`) et le package NuGet (`AFract.Navisuite`). Les **informations de copyright d'origine** sont reprises intégralement dans `Directory.Build.props` (commentaire et propriété `Copyright`). | ✅ Fait (lot 8). Changement cassant pour les projets consommateurs (§6.1). |
 | D12 | **Examiner la licence** du projet original. | Premiers constats au §6.2. **Décision (réponse à la question 3)** : inclure **les deux licences** dans le package. Le `.nupkg` déclare `MIT AND BSD-3-Clause` et contient `licenses/MIT/LICENSE.txt` (copie de `LICENSE`) et `licenses/BSD-3-Clause/License.txt` (copie de `AFract.Navisuite/License.txt`), contenus vérifiés identiques aux originaux. | ✅ Fait. |
 | D13 | Licence : **ne pas toucher les en-têtes**. | Les en-têtes de licence des fichiers sources (BSD 3 clauses), `LICENSE` (MIT) et les deux `License.txt` restent **inchangés**. Le renommage exclut le bloc `#region License and Copyright`. Vérifié : les 63 en-têtes sont identiques à l'original. | ✅ Appliqué au lot 8. |
 | D14 | Générer un **nouveau `Key.snk`** (réponse à la question 2). | Une **clé unique** `Src/Key.snk` (RSA 2048) remplace les 4 clés d'origine. Elle est référencée par `Directory.Build.props` et partagée par toutes les assemblies. Nouveau jeton : **`6ab372b87c86c73c`**, reporté dans les attributs `[Designer]`. | ✅ Fait. La clé est **versionnée dans un dépôt public** : elle n'apporte pas de secret, ce qui est sans incidence sous .NET 10, qui ne valide pas les noms forts (identité d'assembly uniquement). |
+| D15 | Visual Studio ignore les designers d'origine dans le designer hors processus (voir §5.2). Ajout d'une dépendance validé par le propriétaire. | Les trois designers de `AFract.Design` héritent de `Microsoft.DotNet.DesignTools.Designers.ParentControlDesigner`, du paquet **`Microsoft.WinForms.Designer.SDK` 1.6.0** (Microsoft). Référence de compilation seulement (`PrivateAssets="all"`), version dans `Directory.Packages.props`. Le paquet ne contient que des assemblies de référence : le designer de Visual Studio fournit l'implémentation. `Verbs`, `EnableDesignMode` et `GetService` existent tels quels dans la classe du SDK. Adaptations (voir §5.2) : clics sur les boutons de bande et l'en-tête de groupe par **glyphes** (`ClickGlyph`, `ClickBehavior`, `GetGlyphs`) au lieu de `WndProc` ; verbe « Add band.. » dans une transaction avec notification de modification de `Controls`. Les vignettes des éditeurs `Large/SmallImageIndex` dans la grille de propriétés sont **abandonnées** (une partie client .NET Framework serait nécessaire). | Lot 6. Compile sans avertissement ; rien du SDK dans la sortie de la démo ni dans le `.nupkg`. Validé par le propriétaire dans Visual Studio 2026 (§4.3). `AFract.Design` ne peut plus être chargé hors du designer de Visual Studio. |
 
 **Structure du package NuGet** attendue d'après la documentation du WinForms Designer SDK (**à valider avec le vrai package dans Visual Studio**) :
 
@@ -190,11 +191,14 @@ lib/net472/Design/WinForms/                  → partie client, seulement si un 
 ### 4.3 Validation du designer (J3)
 
 Dans Visual Studio sous Windows, avec le package NuGet :
-- [ ] ajout de `NaviBar` depuis la boîte à outils ;
-- [ ] verbe « Add band.. » ;
-- [ ] sélection et déplacement des bandes et des groupes ;
-- [ ] éditeurs `LargeImageIndex` / `SmallImageIndex` ;
-- [ ] code généré correct dans `*.Designer.cs`, et rechargement du formulaire sans erreur.
+Validé avec la démo (référence de projet, pas encore avec le package) :
+- [x] ajout de `NaviBar` depuis la boîte à outils ;
+- [x] verbe « Add band.. » : la bande est créée, enregistrée dans `*.Designer.cs` et annulable. Avec `VisibleLargeButtons = 0` (valeur par défaut) et sans texte ni image, son bouton est un petit bouton vide en bas de la barre : comportement d'origine du contrôle ;
+- [x] clic sur le bouton d'une bande : la bande est sélectionnée et activée ;
+- [x] clic sur l'en-tête d'un groupe sélectionné : `Expanded` bascule ;
+- [x] contrôle déposé dans une bande : placé dans sa `ClientArea` ;
+- [ ] liste déroulante de `LargeImageIndex` / `SmallImageIndex` (convertisseurs, côté serveur) ; la vignette d'aperçu dans la grille est abandonnée (D15) ;
+- [ ] mêmes tests avec le package NuGet dans un projet consommateur (J4).
 
 ### 4.3 bis Test du focus dans le popup de bande (D9)
 
@@ -218,16 +222,16 @@ Dans la démo, sous Windows :
 
 ### 4.5 Risques ouverts
 
-- **Designer hors processus** : le comportement des designers existants et des éditeurs avec interface reste à vérifier dans Visual Studio. C'est la plus grosse incertitude du chiffrage.
+- **Designer hors processus** : les designers d'origine étaient ignorés par Visual Studio (§5.2) ; portés sur le WinForms Designer SDK (D15), verbe, clics et dépôt sont validés avec la démo ; reste la validation avec le package NuGet (J4).
 - **Package NuGet** : la structure des dossiers des designers est à valider avec le vrai package.
-- **Build .NET 10 non réalisé** : les lots 3 et 5 ne pourront être resserrés qu'après un premier build réel.
-- **Clés `Key.snk` publiques** : à garder pour l'identité des assemblies (et la cohérence des attributs `Designer("…PublicKeyToken=86dab5aa2dd98116")`) ou à remplacer. Elles ne doivent jamais être réutilisées ailleurs.
+- ~~**Build .NET 10 non réalisé**~~ : build réalisé (§5), en CLI comme avec le MSBuild de Visual Studio 2026.
+- ~~**Clés `Key.snk` publiques**~~ : remplacées par une clé unique (D14), jeton `6ab372b87c86c73c`. Elle reste publique : ne jamais la réutiliser ailleurs.
 
 ---
 
 ## 5. Avancement et constats en cours de migration
 
-Build réalisé avec le **SDK .NET 10.0.115** (Linux, `EnableWindowsTargeting`). Le build est vérifié ; l'**exécution** et le **designer** doivent l'être sous Windows.
+Build réalisé d'abord avec le **SDK .NET 10.0.115** (Linux, `EnableWindowsTargeting`), puis sous Windows avec le SDK .NET 11.0.100 et le **MSBuild de Visual Studio 2026**. Ce dernier a révélé l'erreur AL1078 (§5.2), invisible en `dotnet build`. L'**exécution** et le **designer** restent à vérifier sous Windows.
 
 ### 5.1 État des lots
 
@@ -241,8 +245,9 @@ Ajout : **lot 8**, version majeure et préfixe (D10, D11), estimé à 0,5 – 1 
 | 3 : compilation propre | ✅ fait : **0 avertissement, 0 erreur** (Release, build complet) | `dc35676` |
 | 4 : P/Invoke x64 et `keybd_event` | ✅ fait (`keybd_event` remplacé par `SelectNextControl`, D9) | `dc35676`, voir l'historique |
 | 5 : validation visuelle | ⏳ à faire **par le propriétaire**, sous Windows | – |
-| 6 : designers | 🔶 préparé (package), validation **par le propriétaire** dans Visual Studio | lot 7 |
+| 6 : designers | ✅ portés sur le WinForms Designer SDK (D15) et validés avec la démo ; reste la validation avec le package (J4) | lot 7, D15 |
 | 7 : installeur, `Bin/`, package NuGet | ✅ fait ; publication **par le propriétaire** | voir l'historique de la branche |
+| 8 : version majeure et préfixe `AFract` (D10, D11) | ✅ fait (§6.3) | `dd9fa79` |
 
 ### 5.2 Constats nouveaux (non visibles à l'analyse statique)
 
@@ -253,30 +258,49 @@ Ajout : **lot 8**, version majeure et préfixe (D10, D11), estimé à 0,5 – 1 
 | **CA5369** (sécurité) : `XmlSerializer.Deserialize(TextReader)` dans la démo. | Lecture via `XmlReader.Create(...)` : DTD interdites. |
 | **NU1012** : le dossier `lib/` du package doit inclure la version de plateforme. | `lib/net10.0-windows7.0/` (valeur par défaut de `net10.0-windows`). |
 | **NETSDK1187** : culture `nl-nl` non normalisée. | `Text.nl-nl.resx` renommé en `Text.nl-NL.resx`. |
-| Jeton de clé publique de `Guifreaks.Design` après migration. | Vérifié : **v2.0.0.0, jeton `86dab5aa2dd98116`**, identique aux attributs `[Designer("…")]`. |
-| Éditeurs `LargeImageIndexEditor` / `SmallImageIndexEditor`. | Ils ne font que `PaintValue` (aperçu) et n'ouvrent **aucune interface**. Une partie « client » avec le WinForms Designer SDK n'est donc **probablement pas nécessaire**. À confirmer dans Visual Studio. |
+| Jeton de clé publique de `Guifreaks.Design` après migration. | Vérifié : **v2.0.0.0, jeton `86dab5aa2dd98116`**, identique aux attributs `[Designer("…")]`. Depuis D10 et D14 : v3.0.0.0, jeton `6ab372b87c86c73c`. |
+| **AL1078** sous le MSBuild de Visual Studio (« Erreur lors de la signature de l'assembly -- Accès refusé ») : les satellites `ar` et `nl-NL` de `AFract.Navisuite` y sont produits par `al.exe` (outil .NET Framework), qui échoue à signer avec `Key.snk`. `dotnet build` n'est pas touché : il les produit avec Roslyn. | `GenerateSatelliteAssembliesForCore=true` dans `Directory.Build.props` : Roslyn produit les satellites dans les deux cas. Vérifié : satellites en v3.0.0.0, jeton `6ab372b87c86c73c`. |
+| **Satellites absents du package** sur un `dotnet pack` à partir d'un dépôt propre : le joker `*\AFract.Navisuite.resources.dll` était évalué au chargement du projet de packaging, avant le build. Un second pack les incluait. | Inclusion déplacée dans une cible exécutée avant `_GetPackageFiles` (`IncludeSatelliteAssemblies`). Vérifié : `ar/` et `nl-NL/` présents après un pack sur sortie vide. |
+| **Designer de `FormMain` (démo)** : `FileNotFoundException` sur `AFract.Design` puis « Could not determine a valid designer type » pour `NaviBarDesigner`, `NaviBandDesigner`, `NaviGroupDesigner`. Les attributs `[Designer("…")]` ne désignent l'assembly que par une chaîne : rien ne copiait `AFract.Design.dll` dans la sortie de la démo, où le designer hors processus cherche les assemblies du projet. | `ProjectReference` vers `AFract.Design` dans la démo. Un projet consommateur du package n'en a pas besoin (`Design/WinForms/Server`). Vérifié : DLL présente en sortie ; chargement dans le designer à confirmer dans Visual Studio. |
+| **Designers remplacés par un designer générique** dans Visual Studio : pas de verbe « Add band.. », contrôles déposés dans la bande au lieu de sa zone cliente, pas de bascule de bande au clic. Journal du designer (niveau Verbose) : `Falling back to 'Microsoft.DotNet.DesignTools.Designers.ParentControlDesigner' for 'AFract.Design.NaviBarDesigner'`, idem pour `NaviBandDesigner` et `NaviGroupDesigner`. Le designer hors processus ne reprend pas les designers dérivés de `System.Windows.Forms.Design.ParentControlDesigner`. Hors de Visual Studio, dans une `DesignSurface` .NET 10, ces mêmes designers fonctionnaient (verbe compris). | Classe de base du WinForms Designer SDK (D15). Journal : les designers sont résolus, plus de « Falling back ». |
+| **Clics sans effet** sur les boutons de bande et l'en-tête des groupes, même avec les designers du SDK. Le designer hors processus traite la souris dans son `BehaviorService` et ne transmet pas les clics à la fenêtre du contrôle : le `WndProc` des designers (interception de `WM_LBUTTONUP`) ne les reçoit jamais, même en surchargeant `GetHitTest`. | Glyphes : `GetGlyphs` ajoute un `ClickGlyph` par bouton de bande visible (`NaviBarDesigner`) et sur l'en-tête du groupe quand il est la sélection principale (`NaviGroupDesigner`, règle d'origine : un premier clic sélectionne) ; `ClickBehavior` exécute l'action au clic gauche. Le code `WndProc` est supprimé. Validé dans Visual Studio. |
+| **« Add band.. » non annulable** (`UndoUnitDiscarded` dans le journal) : la bande était créée hors transaction. | Transaction `DesignerTransaction` et `RaiseComponentChanging` / `RaiseComponentChanged` sur `Controls`. |
+| **Plantage de Visual Studio** à la recompilation avec un formulaire ouvert : `NullReferenceException` dans `DesignerHost.BeginLoad` au redémarrage du processus du designer, barre invisible ensuite. Pile entièrement dans Visual Studio. | Fermer le formulaire avant de recompiler. |
+| Éditeurs `LargeImageIndexEditor` / `SmallImageIndexEditor` : ils dessinent la vignette de l'image à gauche de la valeur dans la grille de propriétés (`PaintValue`). Ce dessin est fait **par Visual Studio** (.NET Framework), qui ne peut pas charger `AFract.Common` (.NET 10) : `TypeResolution: type = AFract.Common.LargeImageIndexEditor not found`, sans le préfixe du processus serveur. | Vignette **abandonnée** : il faudrait une partie client .NET Framework (projet net472, `Microsoft.DotNet.DesignTools.Client`, dossier client du package), disproportionnée pour un aperçu. La valeur reste modifiable (liste déroulante des convertisseurs, côté serveur) et le bouton de la bande, dessiné par le contrôle, affiche l'image. |
 
 ### 5.3 Package NuGet
 
-Projet `Src/Guifreaks.Navisuite.Package` (packaging seul). Commande :
+Projet `Src/AFract.Navisuite.Package` (packaging seul).
+**Pourquoi un projet séparé plutôt que le packaging dans `AFract.Navisuite`** : le package regroupe les sorties de trois projets, dont `AFract.Design`. Or `AFract.Design` référence `AFract.Navisuite` (les designers manipulent `NaviBar` et `NaviBand`), tandis que `AFract.Navisuite` ne connaît ses designers que par les chaînes des attributs `[Designer("…")]`.
+- Empaqueter depuis `AFract.Navisuite` obligerait à faire compiler `AFract.Design` avant le pack : une `ProjectReference` vers lui serait **circulaire**, et l'appel de la tâche `MSBuild` sur `AFract.Design` reviendrait à recompiler `AFract.Navisuite` depuis lui-même (déduit du fonctionnement de MSBuild, non testé).
+- Le contournement, aller chercher `AFract.Design.dll` dans `bin` par son chemin, ne marche que si la solution a été compilée avant : sinon, le package sort **sans le designer, en silence**.
+- `AFract.Common` demanderait aussi un montage (`PrivateAssets="all"` et une cible d'inclusion de la DLL) : sinon `pack` le déclare comme dépendance vers un package `AFract.Common` qui n'existe pas.
+
+Placé au bout de la chaîne (`AFract.Common` → `AFract.Navisuite` → `AFract.Design` → `AFract.Navisuite.Package`), le projet de packaging compile tout dans le bon ordre avec un seul `dotnet pack`, même sur un dépôt propre. Ses `ProjectReference` portent `ReferenceOutputAssembly="false"` : elles ne servent qu'à l'ordre de build. Ce découpage serait à revoir si `AFract.Design` disparaissait (lot 6).
+
+Production du package :
+- **build Release** de la solution (Visual Studio ou `dotnet build -c Release`) : le projet de packaging porte `GeneratePackageOnBuild` en Release, le `.nupkg` sort dans `Src/AFract.Navisuite.Package/bin/Release/`. Un build Debug n'en produit pas ;
+- ou explicitement, vers un dossier au choix :
 
 ```
-dotnet pack Src/Guifreaks.Navisuite.Package/Guifreaks.Navisuite.Package.csproj -c Release -o <dossier>
+dotnet pack Src/AFract.Navisuite.Package/AFract.Navisuite.Package.csproj -c Release -o <dossier>
 ```
 
-Contenu produit (`Guifreaks.Navisuite.3.0.0-preview.1.nupkg`) :
+Les sorties de build sont dans `bin/<Configuration>/`, sans sous-dossier `net10.0-windows` ni `win-x64` (`AppendTargetFrameworkToOutputPath` et `AppendRuntimeIdentifierToOutputPath` à `false` dans `Directory.Build.props`). Le projet de packaging lit les DLL selon ce réglage (`_PkgOut`). Vérifié avec le MSBuild de Visual Studio 2026 : build Release sur sortie vide, package complet (DLL, satellites `ar` et `nl-NL`, designer, licences, README).
+
+Contenu produit (`AFract.Navisuite.3.0.0-preview.1.nupkg`) :
 
 ```
-lib/net10.0-windows7.0/Guifreaks.Common.dll
-lib/net10.0-windows7.0/Guifreaks.Navisuite.dll
-lib/net10.0-windows7.0/ar/Guifreaks.Navisuite.resources.dll
-lib/net10.0-windows7.0/nl-NL/Guifreaks.Navisuite.resources.dll
-lib/net10.0-windows7.0/Design/WinForms/Server/Guifreaks.Design.dll
+lib/net10.0-windows7.0/AFract.Common.dll
+lib/net10.0-windows7.0/AFract.Navisuite.dll
+lib/net10.0-windows7.0/ar/AFract.Navisuite.resources.dll
+lib/net10.0-windows7.0/nl-NL/AFract.Navisuite.resources.dll
+lib/net10.0-windows7.0/Design/WinForms/Server/AFract.Design.dll
 ```
 
-Vérifié : un projet WinForms `net10.0-windows` / `win-x64` qui référence ce package (source locale) **compile sans avertissement**. Il récupère `Guifreaks.Common`, `Guifreaks.Navisuite` et les ressources satellites, mais **pas** `Guifreaks.Design`, qui reste réservé au designer.
+Vérifié : un projet WinForms `net10.0-windows` / `win-x64` qui référence ce package (source locale) **compile sans avertissement**. Il récupère `AFract.Common`, `AFract.Navisuite` et les ressources satellites, mais **pas** `AFract.Design`, qui reste réservé au designer.
 
-Version du package : `3.0.0-preview.1` (changement majeur de plateforme). `AssemblyVersion` reste 2.0.0.0 (voir D8). La version est modifiable dans le `.csproj` de packaging.
+Version du package : `3.0.0-preview.1` (changement majeur de plateforme). `AssemblyVersion` : 3.0.0.0 (D10). La version est modifiable dans le `.csproj` de packaging.
 
 ---
 

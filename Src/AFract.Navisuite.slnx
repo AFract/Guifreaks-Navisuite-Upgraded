@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/Solution items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
   <Project Path="AFract.Common/AFract.Common.csproj" />
   <Project Path="AFract.Design/AFract.Design.csproj" />
   <Project Path="AFract.Navisuite.Package/AFract.Navisuite.Package.csproj" />
