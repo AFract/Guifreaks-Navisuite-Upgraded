@@ -12,8 +12,6 @@
     <NoWarn>$(NoWarn);NU5128</NoWarn>
 
     <PackageId>AFract.Navisuite</PackageId>
-    <!-- Préversion tant que les tests Windows / Visual Studio (lots 5 et 6) ne sont pas validés. -->
-    <PackageVersion>$(Version)-preview.1</PackageVersion>
     <Title>AFract Navisuite</Title>
     <Description>Outlook style navigation pane control for Windows Forms (.NET 10, Windows x64), with Visual Studio designer support. Derived from Guifreaks Navisuite by Jacob Mesu.</Description>
     <PackageTags>winforms;navigation;outlook;navibar</PackageTags>

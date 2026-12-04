@@ -147,7 +147,7 @@ Ce sont des ordres de grandeur, établis à partir de la taille du code (~13 500
 | D7 | Utiliser un **`Directory.Build.props`** et un **`Directory.Packages.props`**. | `Src/Directory.Build.props` regroupe les paramètres communs (cible `net10.0-windows`, WinForms, signature, métadonnées). `Src/Directory.Packages.props` active la gestion centralisée des versions NuGet (`ManagePackageVersionsCentrally`). | Lot 1. Aucun package externe à ce jour. |
 | D8 | Remplacer les **`AssemblyInfo.cs`** par leur équivalent moderne. | Les 4 `Properties/AssemblyInfo.cs` sont supprimés. Titre, société, copyright et versions sont générés par le SDK depuis les propriétés MSBuild. `ComVisible(false)` passe en `<AssemblyAttribute>`. Les `Guid` d'assembly ne sont pas repris : ils ne servent qu'à l'exposition COM, non utilisée. `AssemblyVersion` est restée à 2.0.0.0 au lot 1, puis est passée à **3.0.0.0** au lot 8 (D10) ; elle est référencée par les attributs `[Designer("…")]`. | Lot 1. |
 | D9 | Question 1 (issue #1) : remplacer la simulation de touches `keybd_event` ? → **solution 2 retenue**. La démo doit illustrer ce cas, et le test doit être décrit dans l'issue. | `PopupWindowHelper.ShowPopup` place le focus avec `popup.SelectNextControl(null, true, true, true, true)` : le focus est déplacé **dans le popup uniquement**. Le P/Invoke `keybd_event` est supprimé. La démo ajoute un cas de test dans la bande « Colors (B2) ». | Lot 4 terminé. Test manuel ajouté au lot 5 (§4.3 bis). |
-| D10 | Prévoir un **incrément de version majeur**. | Version majeure suivante : **3.0.0**. À appliquer à `AssemblyVersion` (aujourd'hui figée à 2.0.0.0), `FileVersion` et au package NuGet (aujourd'hui `3.0.0-preview.1`). **Les attributs `[Designer("…, Version=2.0.0.0, …")]` doivent être mis à jour en même temps**, sinon Visual Studio ne trouve plus les designers. | ✅ Fait (lot 8). |
+| D10 | Prévoir un **incrément de version majeur**. | Version majeure suivante : **3.0.0**. À appliquer à `AssemblyVersion` (aujourd'hui figée à 2.0.0.0), `FileVersion` et au package NuGet (`3.0.0-preview.1` pendant la migration, puis `3.0.0`). **Les attributs `[Designer("…, Version=2.0.0.0, …")]` doivent être mis à jour en même temps**, sinon Visual Studio ne trouve plus les designers. | ✅ Fait (lot 8). |
 | D11 | Envisager un **changement de préfixe** (`Guifreaks.*`). | **Préfixe retenu : `AFract`** (réponse à la question 2). `Guifreaks.*` devient `AFract.*` pour les dossiers, projets, assemblies, espaces de noms, la solution (`AFract.Navisuite.slnx`) et le package NuGet (`AFract.Navisuite`). Les **informations de copyright d'origine** sont reprises intégralement dans `Directory.Build.props` (commentaire et propriété `Copyright`). | ✅ Fait (lot 8). Changement cassant pour les projets consommateurs (§6.1). |
 | D12 | **Examiner la licence** du projet original. | Premiers constats au §6.2. **Décision (réponse à la question 3)** : inclure **les deux licences** dans le package. Le `.nupkg` déclare `MIT AND BSD-3-Clause` et contient `licenses/MIT/LICENSE.txt` (copie de `LICENSE`) et `licenses/BSD-3-Clause/License.txt` (copie de `AFract.Navisuite/License.txt`), contenus vérifiés identiques aux originaux. | ✅ Fait. |
 | D13 | Licence : **ne pas toucher les en-têtes**. | Les en-têtes de licence des fichiers sources (BSD 3 clauses), `LICENSE` (MIT) et les deux `License.txt` restent **inchangés**. Le renommage exclut le bloc `#region License and Copyright`. Vérifié : les 63 en-têtes sont identiques à l'original. | ✅ Appliqué au lot 8. |
@@ -198,7 +198,7 @@ Validé avec la démo (référence de projet, pas encore avec le package) :
 - [x] clic sur l'en-tête d'un groupe sélectionné : `Expanded` bascule ;
 - [x] contrôle déposé dans une bande : placé dans sa `ClientArea` ;
 - [x] liste déroulante de `LargeImageIndex` / `SmallImageIndex` (convertisseurs, côté serveur), avec `FormImageListTest` (§5.4) : index proposés, icône du bouton mise à jour. La vignette d'aperçu dans la grille est abandonnée (D15) ;
-- [ ] mêmes tests avec le package NuGet dans un projet consommateur (J4).
+- [x] avec le package NuGet `AFract.Navisuite` 3.0.0, dans un projet consommateur réel qui utilisait la version d'origine (J4) : formulaire existant rechargé sans erreur, designer et exécution validés par le propriétaire. Journal du designer : `AFract.Design` chargé depuis le package (`Design/WinForms/Server`) alors que le projet ne le référence pas, `NaviBarDesigner` et `NaviBandDesigner` résolus sans repli, aucune erreur ni avertissement.
 
 ### 4.3 bis Test du focus dans le popup de bande (D9)
 
@@ -222,8 +222,8 @@ Dans la démo, sous Windows :
 
 ### 4.5 Risques ouverts
 
-- **Designer hors processus** : les designers d'origine étaient ignorés par Visual Studio (§5.2) ; portés sur le WinForms Designer SDK (D15), verbe, clics et dépôt sont validés avec la démo ; reste la validation avec le package NuGet (J4).
-- **Package NuGet** : la structure des dossiers des designers est à valider avec le vrai package.
+- ~~**Designer hors processus**~~ : les designers d'origine étaient ignorés par Visual Studio (§5.2) ; portés sur le WinForms Designer SDK (D15), ils sont validés avec la démo et avec le package dans un projet consommateur (J4).
+- ~~**Package NuGet**~~ : structure validée avec le package 3.0.0 : Visual Studio charge `AFract.Design` depuis `Design/WinForms/Server`.
 - ~~**Build .NET 10 non réalisé**~~ : build réalisé (§5), en CLI comme avec le MSBuild de Visual Studio 2026.
 - ~~**Clés `Key.snk` publiques**~~ : remplacées par une clé unique (D14), jeton `6ab372b87c86c73c`. Elle reste publique : ne jamais la réutiliser ailleurs.
 
@@ -245,8 +245,8 @@ Ajout : **lot 8**, version majeure et préfixe (D10, D11), estimé à 0,5 – 1 
 | 3 : compilation propre | ✅ fait : **0 avertissement, 0 erreur** (Release, build complet) | `dc35676` |
 | 4 : P/Invoke x64 et `keybd_event` | ✅ fait (`keybd_event` remplacé par `SelectNextControl`, D9) | `dc35676`, voir l'historique |
 | 5 : validation visuelle | ⏳ à faire **par le propriétaire**, sous Windows | – |
-| 6 : designers | ✅ portés sur le WinForms Designer SDK (D15) et validés avec la démo ; reste la validation avec le package (J4) | lot 7, D15 |
-| 7 : installeur, `Bin/`, package NuGet | ✅ fait ; publication **par le propriétaire** | voir l'historique de la branche |
+| 6 : designers | ✅ portés sur le WinForms Designer SDK (D15), validés avec la démo et avec le package (J4) | lot 7, D15 |
+| 7 : installeur, `Bin/`, package NuGet | ✅ fait ; package 3.0.0 publié par le propriétaire et validé dans un projet consommateur réel (J4) | voir l'historique de la branche |
 | 8 : version majeure et préfixe `AFract` (D10, D11) | ✅ fait (§6.3) | `dd9fa79` |
 
 ### 5.2 Constats nouveaux (non visibles à l'analyse statique)
@@ -289,7 +289,7 @@ dotnet pack Src/AFract.Navisuite.Package/AFract.Navisuite.Package.csproj -c Rele
 
 Les sorties de build sont dans `bin/<Configuration>/`, sans sous-dossier `net10.0-windows` ni `win-x64` (`AppendTargetFrameworkToOutputPath` et `AppendRuntimeIdentifierToOutputPath` à `false` dans `Directory.Build.props`). Le projet de packaging lit les DLL selon ce réglage (`_PkgOut`). Vérifié avec le MSBuild de Visual Studio 2026 : build Release sur sortie vide, package complet (DLL, satellites `ar` et `nl-NL`, designer, licences, README).
 
-Contenu produit (`AFract.Navisuite.3.0.0-preview.1.nupkg`) :
+Contenu produit (`AFract.Navisuite.3.0.0.nupkg`) :
 
 ```
 lib/net10.0-windows7.0/AFract.Common.dll
@@ -301,7 +301,7 @@ lib/net10.0-windows7.0/Design/WinForms/Server/AFract.Design.dll
 
 Vérifié : un projet WinForms `net10.0-windows` / `win-x64` qui référence ce package (source locale) **compile sans avertissement**. Il récupère `AFract.Common`, `AFract.Navisuite` et les ressources satellites, mais **pas** `AFract.Design`, qui reste réservé au designer.
 
-Version du package : `3.0.0-preview.1` (changement majeur de plateforme). `AssemblyVersion` : 3.0.0.0 (D10). La version est modifiable dans le `.csproj` de packaging.
+Version du package : `3.0.0`, celle de `Version` dans `Directory.Build.props` (changement majeur de plateforme, D10). Le suffixe `-preview.1` a été retiré après la validation du designer dans Visual Studio (lot 6). `AssemblyVersion` : 3.0.0.0.
 
 
 ### 5.4 Démo
